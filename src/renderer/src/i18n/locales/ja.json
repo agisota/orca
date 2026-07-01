@@ -17,7 +17,8 @@
         "chinese": "中文（简体）",
         "korean": "한국어",
         "japanese": "日本語",
-        "spanish": "Español"
+        "spanish": "Español",
+        "russian": "Русский"
       },
       "statusBar": {
         "claudeToggleDescription": "アクティブなワークスペースの Claude トークンとコストの使用状況を表示します。",
@@ -5254,7 +5255,11 @@
           "cancel": "キャンセル",
           "import_theme_one": "1 件のテーマをインポート",
           "import_theme_other": "{{value0}} 件のテーマをインポート",
-          "import_themes": "テーマをインポート"
+          "import_themes": "テーマをインポート",
+          "found_theme_few": "Found {{value0}} themes",
+          "found_theme_many": "Found {{value0}} themes",
+          "import_theme_few": "Import {{value0}} Themes",
+          "import_theme_many": "Import {{value0}} Themes"
         },
         "useWarpThemeImport": {
           "unknown_error": "不明なエラー",
@@ -5262,7 +5267,11 @@
           "imported_other": "{{value0}} 件のテーマをインポートしました",
           "import_failed": "テーマのインポートに失敗しました",
           "over_limit_one": "これらのテーマをインポートすると、カスタム terminal テーマの上限（{{value0}} 件）を超えます。新規テーマを 1 件選択解除して、もう一度お試しください。",
-          "over_limit_other": "これらのテーマをインポートすると、カスタム terminal テーマの上限（{{value0}} 件）を超えます。新規テーマを {{value1}} 件選択解除して、もう一度お試しください。"
+          "over_limit_other": "これらのテーマをインポートすると、カスタム terminal テーマの上限（{{value0}} 件）を超えます。新規テーマを {{value1}} 件選択解除して、もう一度お試しください。",
+          "imported_few": "Imported {{value0}} themes",
+          "imported_many": "Imported {{value0}} themes",
+          "over_limit_few": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again.",
+          "over_limit_many": "Importing these themes would exceed the {{value0}} custom terminal theme limit. Deselect {{value1}} new themes and try again."
         },
         "YamlThemeImportButton": {
           "label": "YAML からインポート"
