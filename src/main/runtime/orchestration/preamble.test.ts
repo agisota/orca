@@ -106,28 +106,28 @@ describe('buildDispatchPreamble', () => {
     expect(result).toContain('refactor the auth module')
   })
 
-  it('uses orca CLI by default when devMode is not set', () => {
+  it('uses rox CLI by default when devMode is not set', () => {
     const result = buildDispatchPreamble(baseParams())
-    expect(result).toContain('orca orchestration send')
-    expect(result).toContain('orca orchestration check')
-    expect(result).toContain('orca orchestration ask')
+    expect(result).toContain('rox orchestration send')
+    expect(result).toContain('rox orchestration check')
+    expect(result).toContain('rox orchestration ask')
   })
 
-  it('uses orca-dev CLI when devMode is true', () => {
+  it('uses rox-dev CLI when devMode is true', () => {
     const result = buildDispatchPreamble(baseParams({ devMode: true }))
-    expect(result).toContain('orca-dev orchestration send')
-    expect(result).toContain('orca-dev orchestration check')
-    expect(result).toContain('orca-dev orchestration ask')
-    const fragments = result.split('orca-dev')
+    expect(result).toContain('rox-dev orchestration send')
+    expect(result).toContain('rox-dev orchestration check')
+    expect(result).toContain('rox-dev orchestration ask')
+    const fragments = result.split('rox-dev')
     for (const fragment of fragments) {
-      expect(fragment).not.toMatch(/orca orchestration/)
+      expect(fragment).not.toMatch(/rox orchestration/)
     }
   })
 
-  it('uses orca CLI when devMode is false', () => {
+  it('uses rox CLI when devMode is false', () => {
     const result = buildDispatchPreamble(baseParams({ devMode: false }))
-    expect(result).toContain('orca orchestration send')
-    expect(result).toContain('orca orchestration check')
+    expect(result).toContain('rox orchestration send')
+    expect(result).toContain('rox orchestration check')
   })
 
   it('appends a BASE DRIFT section when baseDrift.behind > 0', () => {

@@ -91,7 +91,7 @@ import { WORKTREE_CREATE_TIMEOUT_MS } from '../../../src/tasks/workspace-create-
 import {
   isSetupHookTrusted,
   normalizeSetupHookTrust,
-  trustedOrcaHooksWithSetupApproval,
+  trustedRoxHooksWithSetupApproval,
   wasSetupHookPreviouslyApproved
 } from '../../../src/tasks/setup-hook-trust'
 import { colors, radii, spacing, typography } from '../../../src/theme/mobile-theme'
@@ -129,7 +129,7 @@ import {
 } from '../../../src/tasks/mobile-task-copy-feedback-timer'
 import type {
   BaseRefSearchResult,
-  PersistedTrustedOrcaHooks,
+  PersistedTrustedRoxHooks,
   SparsePreset,
   TuiAgent
 } from '../../../../src/shared/types'
@@ -660,7 +660,7 @@ type WorkspaceCreateArgs = {
   sparseCheckoutOverride?: { directories: string[]; presetId?: string }
 }
 
-type OrcaYamlTrustPrompt = WorkspaceCreateArgs & {
+type RoxYamlTrustPrompt = WorkspaceCreateArgs & {
   repoId: string
   repoName: string
   scriptContent: string
@@ -688,7 +688,7 @@ function workspaceAgentIconId(agent: WorkspaceAgentChoice): string {
   return agent === 'blank' ? '__blank__' : agent
 }
 
-type ProjectRepoNotInOrcaPrompt = {
+type ProjectRepoNotInRoxPrompt = {
   owner: string
   repo: string
   url: string | null
@@ -2140,8 +2140,8 @@ function getRepoBadgeColor(repo: RepoSummary | undefined, fallbackName: string):
 }
 
 function setupSourceLabel(source: string | null): string {
-  if (source === 'orca.yaml') {
-    return 'orca.yaml'
+  if (source === 'rox.yaml') {
+    return 'rox.yaml'
   }
   if (source === 'legacy') {
     return 'local hooks'
@@ -2386,8 +2386,8 @@ export default function MobileTasksScreen() {
   const [linearSubIssueTitle, setLinearSubIssueTitle] = useState('')
   const [taskStateHydrated, setTaskStateHydrated] = useState(false)
   const [runtimeTaskSettings, setRuntimeTaskSettings] = useState<RuntimeTaskSettings>({})
-  const [trustedOrcaHooks, setTrustedOrcaHooks] = useState<PersistedTrustedOrcaHooks>({})
-  const [orcaYamlTrustPrompt, setOrcaYamlTrustPrompt] = useState<OrcaYamlTrustPrompt | null>(null)
+  const [trustedRoxHooks, setTrustedRoxHooks] = useState<PersistedTrustedRoxHooks>({})
+  const [roxYamlTrustPrompt, setRoxYamlTrustPrompt] = useState<RoxYamlTrustPrompt | null>(null)
   const [githubProjectSettings, setGithubProjectSettings] = useState<GitHubProjectSettings>(
     EMPTY_GITHUB_PROJECT_SETTINGS
   )
@@ -2443,8 +2443,9 @@ export default function MobileTasksScreen() {
   const [projectIssueTypesLoading, setProjectIssueTypesLoading] = useState(false)
   const [projectIssueTypesError, setProjectIssueTypesError] = useState('')
   const [projectMutating, setProjectMutating] = useState(false)
-  const [projectRepoNotInOrca, setProjectRepoNotInOrca] =
-    useState<ProjectRepoNotInOrcaPrompt | null>(null)
+  const [projectRepoNotInRox, setProjectRepoNotInRox] = useState<ProjectRepoNotInRoxPrompt | null>(
+    null
+  )
   // Why: project detail text inputs rerender this screen while comments stay
   // unchanged; keep grouping out of the typing path.
   const projectDetailCommentGroups = useMemo(
@@ -2833,19 +2834,19 @@ export default function MobileTasksScreen() {
       if (!client) {
         return
       }
-      const next = trustedOrcaHooksWithSetupApproval({
-        trust: trustedOrcaHooks,
+      const next = trustedRoxHooksWithSetupApproval({
+        trust: trustedRoxHooks,
         repoId,
         contentHash,
         alwaysTrust
       })
-      const response = await client.sendRequest('ui.set', { trustedOrcaHooks: next })
+      const response = await client.sendRequest('ui.set', { trustedRoxHooks: next })
       if (!isSuccess(response)) {
         throw new Error(response.error.message)
       }
-      setTrustedOrcaHooks(next)
+      setTrustedRoxHooks(next)
     },
-    [client, trustedOrcaHooks]
+    [client, trustedRoxHooks]
   )
 
   const resetWorkspaceCreateState = useCallback((): void => {
@@ -2879,7 +2880,7 @@ export default function MobileTasksScreen() {
     setShowWorkspaceBaseBranchPicker(false)
     setShowWorkspaceSparsePicker(false)
     setSetupPrompt(null)
-    setOrcaYamlTrustPrompt(null)
+    setRoxYamlTrustPrompt(null)
   }, [])
 
   useEffect(() => {
@@ -2888,8 +2889,8 @@ export default function MobileTasksScreen() {
       defaultRepoSelectionRef.current = null
       repoSelectionHydratedRef.current = false
       setRuntimeTaskSettings({})
-      setTrustedOrcaHooks({})
-      setOrcaYamlTrustPrompt(null)
+      setTrustedRoxHooks({})
+      setRoxYamlTrustPrompt(null)
       setGithubProjectHiddenFieldIdsByView({})
       setTaskStateHydrated(false)
       setTasksSupportState({ kind: 'unknown', client: null })
@@ -2917,7 +2918,7 @@ export default function MobileTasksScreen() {
       setPendingGitHubProjectViewSelection(null)
       setActionItem(null)
       setProjectRowItem(null)
-      setProjectRepoNotInOrca(null)
+      setProjectRepoNotInRox(null)
       setDetailPayload(null)
       setProjectRowDetail(null)
       setShowCreateTask(false)
@@ -2959,7 +2960,7 @@ export default function MobileTasksScreen() {
     setPendingGitHubProjectViewSelection(null)
     setActionItem(null)
     setProjectRowItem(null)
-    setProjectRepoNotInOrca(null)
+    setProjectRepoNotInRox(null)
     setDetailPayload(null)
     setProjectRowDetail(null)
     setShowCreateTask(false)
@@ -3012,7 +3013,7 @@ export default function MobileTasksScreen() {
         setPendingGitHubProjectViewSelection(null)
         setActionItem(null)
         setProjectRowItem(null)
-        setProjectRepoNotInOrca(null)
+        setProjectRepoNotInRox(null)
         setDetailPayload(null)
         setProjectRowDetail(null)
         setShowCreateTask(false)
@@ -3024,7 +3025,7 @@ export default function MobileTasksScreen() {
         setMergeMethodTaskItem(null)
         setMergeMethodProjectRow(null)
         resetWorkspaceCreateState()
-        setError('Update Orca desktop to use Tasks on mobile.')
+        setError('Update Rox desktop to use Tasks on mobile.')
         setTaskStateHydrated(false)
         return
       }
@@ -3051,12 +3052,12 @@ export default function MobileTasksScreen() {
             uiResponse.result as {
               ui?: {
                 taskResumeState?: TaskResumeState
-                trustedOrcaHooks?: PersistedTrustedOrcaHooks
+                trustedRoxHooks?: PersistedTrustedRoxHooks
               }
             }
           ).ui
         : null
-      setTrustedOrcaHooks(uiState?.trustedOrcaHooks ?? {})
+      setTrustedRoxHooks(uiState?.trustedRoxHooks ?? {})
       const resume = uiState?.taskResumeState ?? {}
       taskResumeRef.current = resume
       setGithubProjectHiddenFieldIdsByView(resume.githubProjectHiddenFieldIdsByView ?? {})
@@ -3891,7 +3892,7 @@ export default function MobileTasksScreen() {
           return
         }
         if (explicitView && explicitView.layout !== 'TABLE_LAYOUT') {
-          throw new Error("Orca doesn't support this GitHub Project layout yet.")
+          throw new Error("Rox doesn't support this GitHub Project layout yet.")
         }
         if (!explicitView && !rememberedView) {
           // Why: desktop asks which Project view to open the first time a project
@@ -4892,7 +4893,7 @@ export default function MobileTasksScreen() {
     setWorkspaceSparseSaving(false)
     setWorkspaceAgentOverridden(false)
     setWorkspaceAgent(null)
-    setOrcaYamlTrustPrompt(null)
+    setRoxYamlTrustPrompt(null)
     setShowWorkspaceAgentPicker(false)
     setShowWorkspaceCreateRepoPicker(false)
     setShowWorkspaceAdvanced(false)
@@ -5481,16 +5482,16 @@ export default function MobileTasksScreen() {
           setupResolution.setupTrust &&
           setupResolution.setupTrust.contentHash !== approvedSetupContentHash &&
           !isSetupHookTrusted(
-            trustedOrcaHooks,
+            trustedRoxHooks,
             targetRepo.id,
             setupResolution.setupTrust.contentHash
           )
         ) {
-          // Why: desktop prompts before running repo-owned orca.yaml hooks. Mobile
+          // Why: desktop prompts before running repo-owned rox.yaml hooks. Mobile
           // stores the same trust hash in persisted UI state so either surface can
           // approve the script version for future workspace creates.
           setSetupPrompt(null)
-          setOrcaYamlTrustPrompt({
+          setRoxYamlTrustPrompt({
             item,
             ...(repoIdOverride ? { repoIdOverride } : {}),
             setupOverride: 'run',
@@ -5504,7 +5505,7 @@ export default function MobileTasksScreen() {
             repoName: targetRepo.displayName,
             scriptContent: setupResolution.setupTrust.scriptContent,
             contentHash: setupResolution.setupTrust.contentHash,
-            previouslyApproved: wasSetupHookPreviouslyApproved(trustedOrcaHooks, targetRepo.id)
+            previouslyApproved: wasSetupHookPreviouslyApproved(trustedRoxHooks, targetRepo.id)
           })
           return
         }
@@ -5647,7 +5648,7 @@ export default function MobileTasksScreen() {
       runtimeTaskSettings,
       taskStateHydrated,
       tasksSupported,
-      trustedOrcaHooks,
+      trustedRoxHooks,
       workspaceDetectedAgentIds
     ]
   )
@@ -5660,12 +5661,12 @@ export default function MobileTasksScreen() {
       const kind = projectRowType(row)
       const repo = findProjectRowRepo(row)
       if (!kind || !row.content.number || !row.content.url) {
-        setError('Add the project item repository to Orca before creating a workspace.')
+        setError('Add the project item repository to Rox before creating a workspace.')
         return
       }
       if (!repo) {
         const slug = splitRepositorySlug(row.content.repository)
-        setProjectRepoNotInOrca({
+        setProjectRepoNotInRox({
           owner: slug?.owner ?? 'Unknown',
           repo: slug?.repo ?? row.content.repository ?? 'repository',
           url: row.content.url ?? null
@@ -9202,7 +9203,7 @@ export default function MobileTasksScreen() {
       {!tasksSupported ? (
         tasksUnsupported ? (
           <View style={styles.centered}>
-            <Text style={styles.emptyText}>Update Orca desktop</Text>
+            <Text style={styles.emptyText}>Update Rox desktop</Text>
             <Text style={styles.centeredHint}>
               This mobile Tasks view needs a newer desktop runtime.
             </Text>
@@ -10283,7 +10284,7 @@ export default function MobileTasksScreen() {
         onSelect={(viewId) => {
           const view = githubProjectViews.find((candidate) => candidate.id === viewId)
           if (view && view.layout !== 'TABLE_LAYOUT') {
-            setGithubProjectError("Orca doesn't support this GitHub Project layout yet.")
+            setGithubProjectError("Rox doesn't support this GitHub Project layout yet.")
             return
           }
           if (pendingGitHubProjectViewSelection) {
@@ -11447,20 +11448,20 @@ export default function MobileTasksScreen() {
       </BottomDrawer>
 
       <BottomDrawer
-        visible={taskUiReady && orcaYamlTrustPrompt != null}
-        onClose={() => setOrcaYamlTrustPrompt(null)}
+        visible={taskUiReady && roxYamlTrustPrompt != null}
+        onClose={() => setRoxYamlTrustPrompt(null)}
         zIndex={TASK_SECONDARY_DRAWER_Z_INDEX + 1}
       >
-        {orcaYamlTrustPrompt ? (
+        {roxYamlTrustPrompt ? (
           <View>
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>
-                {orcaYamlTrustPrompt.previouslyApproved
-                  ? `${orcaYamlTrustPrompt.repoName}'s setup script changed`
-                  : `Run setup from ${orcaYamlTrustPrompt.repoName}?`}
+                {roxYamlTrustPrompt.previouslyApproved
+                  ? `${roxYamlTrustPrompt.repoName}'s setup script changed`
+                  : `Run setup from ${roxYamlTrustPrompt.repoName}?`}
               </Text>
               <Text style={styles.sheetSubtitle}>
-                This repository's orca.yaml runs on your machine before the workspace starts. Only
+                This repository's rox.yaml runs on your machine before the workspace starts. Only
                 run it if you trust this repository.
               </Text>
             </View>
@@ -11468,36 +11469,36 @@ export default function MobileTasksScreen() {
             <View style={styles.setupPromptBox}>
               <View style={styles.detailSectionHeader}>
                 <Text style={styles.detailSectionTitle}>
-                  {orcaYamlTrustPrompt.previouslyApproved ? 'New setup script' : 'Setup script'}
+                  {roxYamlTrustPrompt.previouslyApproved ? 'New setup script' : 'Setup script'}
                 </Text>
               </View>
-              <Text style={styles.setupPromptCommand}>{orcaYamlTrustPrompt.scriptContent}</Text>
+              <Text style={styles.setupPromptCommand}>{roxYamlTrustPrompt.scriptContent}</Text>
             </View>
 
             <View style={styles.actionGroup}>
               <Pressable
                 style={styles.actionRow}
-                disabled={creatingKey === orcaYamlTrustPrompt.item.key}
+                disabled={creatingKey === roxYamlTrustPrompt.item.key}
                 onPress={() =>
                   void (async () => {
                     try {
                       await persistSetupHookTrust(
-                        orcaYamlTrustPrompt.repoId,
-                        orcaYamlTrustPrompt.contentHash,
+                        roxYamlTrustPrompt.repoId,
+                        roxYamlTrustPrompt.contentHash,
                         false
                       )
-                      setOrcaYamlTrustPrompt(null)
+                      setRoxYamlTrustPrompt(null)
                       await createWorkspace(
-                        orcaYamlTrustPrompt.item,
-                        orcaYamlTrustPrompt.repoIdOverride,
+                        roxYamlTrustPrompt.item,
+                        roxYamlTrustPrompt.repoIdOverride,
                         'run',
-                        orcaYamlTrustPrompt.agentOverride,
-                        orcaYamlTrustPrompt.workspaceNameOverride,
-                        orcaYamlTrustPrompt.noteOverride,
-                        orcaYamlTrustPrompt.baseBranchOverride,
-                        orcaYamlTrustPrompt.branchNameOverride,
-                        orcaYamlTrustPrompt.sparseCheckoutOverride,
-                        orcaYamlTrustPrompt.contentHash
+                        roxYamlTrustPrompt.agentOverride,
+                        roxYamlTrustPrompt.workspaceNameOverride,
+                        roxYamlTrustPrompt.noteOverride,
+                        roxYamlTrustPrompt.baseBranchOverride,
+                        roxYamlTrustPrompt.branchNameOverride,
+                        roxYamlTrustPrompt.sparseCheckoutOverride,
+                        roxYamlTrustPrompt.contentHash
                       )
                     } catch (err) {
                       setError(err instanceof Error ? err.message : 'Failed to trust setup script.')
@@ -11511,27 +11512,27 @@ export default function MobileTasksScreen() {
               <View style={styles.actionSeparator} />
               <Pressable
                 style={styles.actionRow}
-                disabled={creatingKey === orcaYamlTrustPrompt.item.key}
+                disabled={creatingKey === roxYamlTrustPrompt.item.key}
                 onPress={() =>
                   void (async () => {
                     try {
                       await persistSetupHookTrust(
-                        orcaYamlTrustPrompt.repoId,
-                        orcaYamlTrustPrompt.contentHash,
+                        roxYamlTrustPrompt.repoId,
+                        roxYamlTrustPrompt.contentHash,
                         true
                       )
-                      setOrcaYamlTrustPrompt(null)
+                      setRoxYamlTrustPrompt(null)
                       await createWorkspace(
-                        orcaYamlTrustPrompt.item,
-                        orcaYamlTrustPrompt.repoIdOverride,
+                        roxYamlTrustPrompt.item,
+                        roxYamlTrustPrompt.repoIdOverride,
                         'run',
-                        orcaYamlTrustPrompt.agentOverride,
-                        orcaYamlTrustPrompt.workspaceNameOverride,
-                        orcaYamlTrustPrompt.noteOverride,
-                        orcaYamlTrustPrompt.baseBranchOverride,
-                        orcaYamlTrustPrompt.branchNameOverride,
-                        orcaYamlTrustPrompt.sparseCheckoutOverride,
-                        orcaYamlTrustPrompt.contentHash
+                        roxYamlTrustPrompt.agentOverride,
+                        roxYamlTrustPrompt.workspaceNameOverride,
+                        roxYamlTrustPrompt.noteOverride,
+                        roxYamlTrustPrompt.baseBranchOverride,
+                        roxYamlTrustPrompt.branchNameOverride,
+                        roxYamlTrustPrompt.sparseCheckoutOverride,
+                        roxYamlTrustPrompt.contentHash
                       )
                     } catch (err) {
                       setError(err instanceof Error ? err.message : 'Failed to trust setup script.')
@@ -11545,10 +11546,10 @@ export default function MobileTasksScreen() {
               <View style={styles.actionSeparator} />
               <Pressable
                 style={styles.actionRow}
-                disabled={creatingKey === orcaYamlTrustPrompt.item.key}
+                disabled={creatingKey === roxYamlTrustPrompt.item.key}
                 onPress={() => {
-                  const prompt = orcaYamlTrustPrompt
-                  setOrcaYamlTrustPrompt(null)
+                  const prompt = roxYamlTrustPrompt
+                  setRoxYamlTrustPrompt(null)
                   void createWorkspace(
                     prompt.item,
                     prompt.repoIdOverride,
@@ -11571,28 +11572,28 @@ export default function MobileTasksScreen() {
       </BottomDrawer>
 
       <BottomDrawer
-        visible={taskUiReady && projectRepoNotInOrca != null}
+        visible={taskUiReady && projectRepoNotInRox != null}
         onClose={() => {
-          setProjectRepoNotInOrca(null)
+          setProjectRepoNotInRox(null)
         }}
       >
-        {projectRepoNotInOrca ? (
+        {projectRepoNotInRox ? (
           <View>
             <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>Repository not in Orca</Text>
+              <Text style={styles.sheetTitle}>Repository not in Rox</Text>
               <Text style={styles.sheetSubtitle}>
-                {projectRepoNotInOrca.owner}/{projectRepoNotInOrca.repo} is not added to Orca. Add
-                this repository from the desktop app, then refresh mobile Tasks.
+                {projectRepoNotInRox.owner}/{projectRepoNotInRox.repo} is not added to Rox. Add this
+                repository from the desktop app, then refresh mobile Tasks.
               </Text>
             </View>
 
             <View style={styles.actionGroup}>
-              {projectRepoNotInOrca.url ? (
+              {projectRepoNotInRox.url ? (
                 <Pressable
                   style={styles.actionRow}
                   onPress={() => {
-                    if (projectRepoNotInOrca.url) {
-                      void Linking.openURL(projectRepoNotInOrca.url)
+                    if (projectRepoNotInRox.url) {
+                      void Linking.openURL(projectRepoNotInRox.url)
                     }
                   }}
                 >
@@ -11600,20 +11601,20 @@ export default function MobileTasksScreen() {
                   <Text style={styles.actionText}>Open in GitHub</Text>
                 </Pressable>
               ) : null}
-              {projectRepoNotInOrca.url ? <View style={styles.actionSeparator} /> : null}
+              {projectRepoNotInRox.url ? <View style={styles.actionSeparator} /> : null}
               <Pressable
                 style={styles.actionRow}
                 onPress={() =>
                   void copyTextToClipboard(
-                    `project-repo:${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`,
-                    `${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`
+                    `project-repo:${projectRepoNotInRox.owner}/${projectRepoNotInRox.repo}`,
+                    `${projectRepoNotInRox.owner}/${projectRepoNotInRox.repo}`
                   )
                 }
               >
                 <Copy size={16} color={colors.textPrimary} />
                 <Text style={styles.actionText}>
                   {copiedLinkKey ===
-                  `project-repo:${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`
+                  `project-repo:${projectRepoNotInRox.owner}/${projectRepoNotInRox.repo}`
                     ? 'Copied'
                     : 'Copy repository'}
                 </Text>
@@ -12649,7 +12650,7 @@ export default function MobileTasksScreen() {
                   </Pressable>
                   {!projectRowHostedRepo ? (
                     <Text style={styles.emptyInlineText}>
-                      Merge requires this repository in Orca.
+                      Merge requires this repository in Rox.
                     </Text>
                   ) : null}
                 </>

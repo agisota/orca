@@ -2,8 +2,8 @@ import { lstat, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { posix, win32 } from 'node:path'
 import { isWindowsAbsolutePathLike } from '../shared/cross-platform-path'
-import type { GitWorktreeInfo, OrcaWorkspaceLayout, Repo, WorktreeMeta } from '../shared/types'
-import { matchesStrongOrcaCreatePath } from '../shared/worktree-ownership'
+import type { GitWorktreeInfo, RoxWorkspaceLayout, Repo, WorktreeMeta } from '../shared/types'
+import { matchesStrongRoxCreatePath } from '../shared/worktree-ownership'
 import { areWorktreePathsEqual } from './ipc/worktree-logic'
 import {
   gitFileProvesOrphanedWorktreeDirectory,
@@ -13,22 +13,22 @@ import {
 
 type PathOps = typeof posix
 
-const ORCA_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['orcaCreationSource']>>([
+const ROX_CREATION_SOURCES = new Set<NonNullable<WorktreeMeta['roxCreationSource']>>([
   'desktop',
   'runtime',
   'cli',
   'ssh'
 ])
-const ORCA_OWNED_PROVENANCE_META_KEYS = [
-  'orcaCreatedAt',
-  'orcaCreationSource',
-  'orcaCreationWorkspaceLayout',
+const ROX_OWNED_PROVENANCE_META_KEYS = [
+  'roxCreatedAt',
+  'roxCreationSource',
+  'roxCreationWorkspaceLayout',
   'automationProvenance'
 ] as const
-type UnregisteredOrcaCleanupMeta = Pick<
+type UnregisteredRoxCleanupMeta = Pick<
   WorktreeMeta,
-  | 'orcaCreatedAt'
-  | 'orcaCreationSource'
+  | 'roxCreatedAt'
+  | 'roxCreationSource'
   | 'createdAt'
   | 'createdWithAgent'
   | 'pushTarget'
@@ -170,32 +170,32 @@ export async function canSafelyRemoveOrphanedWorktreeDirectory(
   })
 }
 
-export function canCleanupUnregisteredOrcaWorktreeDirectory(args: {
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+export function canCleanupUnregisteredRoxWorktreeDirectory(args: {
+  meta: UnregisteredRoxCleanupMeta | null | undefined
   worktreePath: string
   repo: Pick<Repo, 'path'>
-  knownOrcaLayouts: readonly OrcaWorkspaceLayout[]
+  knownRoxLayouts: readonly RoxWorkspaceLayout[]
 }): boolean {
-  if (hasCurrentOrcaCreationProvenance(args.meta)) {
+  if (hasCurrentRoxCreationProvenance(args.meta)) {
     return true
   }
 
-  if (hasLegacyOrcaCreationEvidence(args.meta)) {
+  if (hasLegacyRoxCreationEvidence(args.meta)) {
     return true
   }
 
-  // Why: profiles created before explicit provenance can still contain Orca
+  // Why: profiles created before explicit provenance can still contain Rox
   // workspaces at the repo-specific workspaceDir/<repo>/<name> path shape.
-  return matchesStrongOrcaCreatePath(args.worktreePath, args.knownOrcaLayouts, args.repo)
+  return matchesStrongRoxCreatePath(args.worktreePath, args.knownRoxLayouts, args.repo)
 }
 
-export async function canCleanupUnregisteredOrcaLeftoverDirectory(args: {
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+export async function canCleanupUnregisteredRoxLeftoverDirectory(args: {
+  meta: UnregisteredRoxCleanupMeta | null | undefined
   worktreePath: string
   runtimeWorktreePath: string
   repo: Pick<Repo, 'path'>
   runtimeRepoPath: string
-  knownOrcaLayouts: readonly OrcaWorkspaceLayout[]
+  knownRoxLayouts: readonly RoxWorkspaceLayout[]
   registeredWorktrees: readonly GitWorktreeInfo[]
   statPath: StatPath
   isGitRepository: (runtimeWorktreePath: string) => Promise<boolean>
@@ -203,8 +203,8 @@ export async function canCleanupUnregisteredOrcaLeftoverDirectory(args: {
   // Why: this recovery state has already lost the worktree .git marker, so the
   // existing .git-file orphan proof cannot establish ownership.
   // Why: without a surviving .git file, path shape alone is too weak to prove
-  // ownership for recursive deletion; require persisted Orca-created evidence.
-  if (!hasCurrentOrcaCreationProvenance(args.meta) && !hasLegacyOrcaCreationEvidence(args.meta)) {
+  // ownership for recursive deletion; require persisted Rox-created evidence.
+  if (!hasCurrentRoxCreationProvenance(args.meta) && !hasLegacyRoxCreationEvidence(args.meta)) {
     return false
   }
 
@@ -236,18 +236,18 @@ export async function canCleanupUnregisteredOrcaLeftoverDirectory(args: {
   return !(await args.isGitRepository(args.runtimeWorktreePath))
 }
 
-function hasCurrentOrcaCreationProvenance(
-  meta: Pick<WorktreeMeta, 'orcaCreatedAt' | 'orcaCreationSource'> | null | undefined
+function hasCurrentRoxCreationProvenance(
+  meta: Pick<WorktreeMeta, 'roxCreatedAt' | 'roxCreationSource'> | null | undefined
 ): boolean {
   return (
-    typeof meta?.orcaCreatedAt === 'number' &&
-    !!meta.orcaCreationSource &&
-    ORCA_CREATION_SOURCES.has(meta.orcaCreationSource)
+    typeof meta?.roxCreatedAt === 'number' &&
+    !!meta.roxCreationSource &&
+    ROX_CREATION_SOURCES.has(meta.roxCreationSource)
   )
 }
 
-function hasLegacyOrcaCreationEvidence(
-  meta: UnregisteredOrcaCleanupMeta | null | undefined
+function hasLegacyRoxCreationEvidence(
+  meta: UnregisteredRoxCleanupMeta | null | undefined
 ): boolean {
   return Boolean(
     meta?.createdAt ||
@@ -259,11 +259,11 @@ function hasLegacyOrcaCreationEvidence(
   )
 }
 
-export function stripOrcaProvenanceMetaUpdates(
+export function stripRoxProvenanceMetaUpdates(
   updates: Partial<WorktreeMeta> | null | undefined
 ): Partial<WorktreeMeta> {
   const sanitized = { ...updates }
-  for (const key of ORCA_OWNED_PROVENANCE_META_KEYS) {
+  for (const key of ROX_OWNED_PROVENANCE_META_KEYS) {
     delete sanitized[key]
   }
   return sanitized

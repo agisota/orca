@@ -1,7 +1,7 @@
 import type { Terminal } from '@xterm/xterm'
 
 const XTERM_MOUSE_REPORTING_CLASS = 'enable-mouse-events'
-const REPLAYED_WHEEL_EVENT_PROPERTY = '__orcaReplayedTerminalWheelEvent'
+const REPLAYED_WHEEL_EVENT_PROPERTY = '__roxReplayedTerminalWheelEvent'
 const DOM_DELTA_PIXEL = 0
 
 export const TERMINAL_TUI_MOUSE_WHEEL_MULTIPLIER = 3

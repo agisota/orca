@@ -53,9 +53,9 @@ function buildPaneEnv(
 ): Record<string, string> {
   return {
     ...env,
-    ORCA_PANE_KEY: makePaneKey(tabId, leafId),
-    ORCA_TAB_ID: tabId,
-    ORCA_WORKTREE_ID: worktreeId
+    ROX_PANE_KEY: makePaneKey(tabId, leafId),
+    ROX_TAB_ID: tabId,
+    ROX_WORKTREE_ID: worktreeId
   }
 }
 

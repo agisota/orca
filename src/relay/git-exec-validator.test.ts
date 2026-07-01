@@ -209,18 +209,18 @@ describe('validateGitExecArgs', () => {
 
   describe('git clone', () => {
     it('allows only the project setup clone shape', () => {
-      expectAllowed(['clone', '--', 'https://github.com/stablyai/orca.git', 'orca'])
-      expectAllowed(['clone', '--progress', '--', 'git@github.com:stablyai/orca.git', 'orca'])
+      expectAllowed(['clone', '--', 'https://github.com/stablyai/rox.git', 'rox'])
+      expectAllowed(['clone', '--progress', '--', 'git@github.com:stablyai/rox.git', 'rox'])
     })
 
     it.each([
-      [['clone', 'https://github.com/stablyai/orca.git']],
-      [['clone', 'https://github.com/stablyai/orca.git', 'orca']],
-      [['clone', '--depth=1', '--', 'https://github.com/stablyai/orca.git', 'orca']],
-      [['clone', '--', 'https://github.com/stablyai/orca.git', '.']],
-      [['clone', '--', 'https://github.com/stablyai/orca.git', '..']],
-      [['clone', '--', 'https://github.com/stablyai/orca.git', 'nested/orca']],
-      [['clone', '--', 'https://github.com/stablyai/orca.git', 'nested\\orca']]
+      [['clone', 'https://github.com/stablyai/rox.git']],
+      [['clone', 'https://github.com/stablyai/rox.git', 'rox']],
+      [['clone', '--depth=1', '--', 'https://github.com/stablyai/rox.git', 'rox']],
+      [['clone', '--', 'https://github.com/stablyai/rox.git', '.']],
+      [['clone', '--', 'https://github.com/stablyai/rox.git', '..']],
+      [['clone', '--', 'https://github.com/stablyai/rox.git', 'nested/rox']],
+      [['clone', '--', 'https://github.com/stablyai/rox.git', 'nested\\rox']]
     ])('rejects unsafe clone args %j', (args) => {
       expectBlocked(args, 'git clone')
     })

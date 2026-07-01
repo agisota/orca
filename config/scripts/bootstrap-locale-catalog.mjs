@@ -34,6 +34,11 @@ const LOCALE_CONFIG = {
     targetLanguage: 'es',
     displayName: 'Spanish',
     cacheFile: '.es-catalog-cache.json'
+  },
+  ru: {
+    targetLanguage: 'ru',
+    displayName: 'Russian',
+    cacheFile: '.ru-catalog-cache.json'
   }
 }
 

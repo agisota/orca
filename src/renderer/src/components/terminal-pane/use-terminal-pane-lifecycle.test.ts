@@ -23,7 +23,7 @@ describe('splitPaneWithOneShotStartup', () => {
 
     const createdPane = splitPaneWithOneShotStartup(
       deps,
-      { command: 'orca setup', env: { ORCA_ROLE: 'setup' } },
+      { command: 'rox setup', env: { ROX_ROLE: 'setup' } },
       () => {
         seenStartupValues.push(deps.startup ?? null)
         return { id: 2 }
@@ -31,7 +31,7 @@ describe('splitPaneWithOneShotStartup', () => {
     )
 
     expect(createdPane).toEqual({ id: 2 })
-    expect(seenStartupValues).toEqual([{ command: 'orca setup', env: { ORCA_ROLE: 'setup' } }])
+    expect(seenStartupValues).toEqual([{ command: 'rox setup', env: { ROX_ROLE: 'setup' } }])
     expect(deps.startup).toBeNull()
   })
 
@@ -41,25 +41,21 @@ describe('splitPaneWithOneShotStartup', () => {
     }
     const seenStartupValues: (typeof deps.startup)[] = []
 
-    splitPaneWithOneShotStartup(
-      deps,
-      { command: 'orca setup', env: { ORCA_ROLE: 'setup' } },
-      () => {
-        seenStartupValues.push(deps.startup ?? null)
-        return { id: 2 }
-      }
-    )
+    splitPaneWithOneShotStartup(deps, { command: 'rox setup', env: { ROX_ROLE: 'setup' } }, () => {
+      seenStartupValues.push(deps.startup ?? null)
+      return { id: 2 }
+    })
 
     expect(deps.startup).toBeNull()
 
-    splitPaneWithOneShotStartup(deps, { command: 'orca issue' }, () => {
+    splitPaneWithOneShotStartup(deps, { command: 'rox issue' }, () => {
       seenStartupValues.push(deps.startup ?? null)
       return { id: 3 }
     })
 
     expect(seenStartupValues).toEqual([
-      { command: 'orca setup', env: { ORCA_ROLE: 'setup' } },
-      { command: 'orca issue' }
+      { command: 'rox setup', env: { ROX_ROLE: 'setup' } },
+      { command: 'rox issue' }
     ])
     expect(deps.startup).toBeNull()
 
@@ -78,7 +74,7 @@ describe('splitPaneWithOneShotStartup', () => {
       throw new Error('split failed')
     })
 
-    expect(() => splitPaneWithOneShotStartup(deps, { command: 'orca setup' }, splitPane)).toThrow(
+    expect(() => splitPaneWithOneShotStartup(deps, { command: 'rox setup' }, splitPane)).toThrow(
       'split failed'
     )
 

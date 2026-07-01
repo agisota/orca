@@ -37,7 +37,7 @@ let tmpDir: string
 let configPath: string
 
 beforeEach(() => {
-  tmpDir = mkdtempSync(join(tmpdir(), 'orca-codex-trust-test-'))
+  tmpDir = mkdtempSync(join(tmpdir(), 'rox-codex-trust-test-'))
   configPath = join(tmpDir, 'config.toml')
 })
 
@@ -251,7 +251,7 @@ describe('computeTrustKey', () => {
   it('uses native Windows backslashes in the trust key Codex looks up', () => {
     // Why: Codex 0.140 writes approved Windows hook trust keys as raw native
     // paths under [hooks.state].
-    const winPath = 'C:\\Users\\Rod\\AppData\\Roaming\\orca\\hooks.json'
+    const winPath = 'C:\\Users\\Rod\\AppData\\Roaming\\rox\\hooks.json'
     const key = computeTrustKey({
       sourcePath: winPath,
       eventLabel: 'session_start',
@@ -260,7 +260,7 @@ describe('computeTrustKey', () => {
       command: 'echo'
     })
     expect(key).toContain('\\')
-    expect(key.startsWith('C:\\Users\\Rod\\AppData\\Roaming\\orca\\hooks.json:')).toBe(true)
+    expect(key.startsWith('C:\\Users\\Rod\\AppData\\Roaming\\rox\\hooks.json:')).toBe(true)
   })
 
   it('preserves literal backslashes in non-Windows-style fallback paths', () => {
@@ -368,10 +368,10 @@ describe('upsertHookTrustEntries', () => {
   })
 
   it('collapses duplicate blocks for the same hook key while preserving unrelated hook state', () => {
-    const sourcePath = 'C:\\Users\\me\\AppData\\Roaming\\orca\\codex-runtime-home\\home\\hooks.json'
+    const sourcePath = 'C:\\Users\\me\\AppData\\Roaming\\rox\\codex-runtime-home\\home\\hooks.json'
     const key = `${sourcePath}:session_start:0:0`
     const unrelatedSourcePath =
-      'C:\\Users\\me\\AppData\\Roaming\\orca\\codex-runtime-home\\home\\hooks.json'
+      'C:\\Users\\me\\AppData\\Roaming\\rox\\codex-runtime-home\\home\\hooks.json'
     const unrelatedKey = `${unrelatedSourcePath}:stop:0:0`
     const original = [
       `[hooks.state."${escapeTomlString(key)}"]`,
@@ -413,7 +413,7 @@ describe('upsertHookTrustEntries', () => {
   })
 
   it('collapses a literal-string hook table before writing the canonical Codex literal table', () => {
-    const sourcePath = 'C:\\Users\\me\\AppData\\Roaming\\orca\\codex-runtime-home\\home\\hooks.json'
+    const sourcePath = 'C:\\Users\\me\\AppData\\Roaming\\rox\\codex-runtime-home\\home\\hooks.json'
     const key = `${sourcePath}:session_start:0:0`
     const original = [
       `[hooks.state.'${key}']`,
@@ -781,7 +781,7 @@ describe('upsertHookTrustEntries', () => {
   it('preserves `enabled = false` when the user hand-edited it before reinstall', () => {
     // Why: regression — auto-install on app start used to clobber a
     // hand-disabled hook back to enabled = true, removing the only way to
-    // mute Orca's hook short of full uninstall.
+    // mute Rox's hook short of full uninstall.
     const key = '/x/hooks.json:pre_tool_use:0:0'
     const original = `[hooks.state."${key}"]\nenabled = false\ntrusted_hash = "sha256:OLD"\n`
     writeFileSync(configPath, original, 'utf-8')
@@ -850,10 +850,10 @@ describe('upsertHookTrustEntries', () => {
     expect(written).not.toContain('sha256:OLD')
   })
 
-  it('finds and replaces a legacy forward-slash block when Orca upserts with native backslash key', () => {
+  it('finds and replaces a legacy forward-slash block when Rox upserts with native backslash key', () => {
     // Why: Codex 0.140 can expose Windows trust keys with either separator
-    // shape depending on startup cwd, so Orca replaces stale blocks with both.
-    const backslashPath = 'C:\\Users\\Rod\\AppData\\Roaming\\orca\\hooks.json'
+    // shape depending on startup cwd, so Rox replaces stale blocks with both.
+    const backslashPath = 'C:\\Users\\Rod\\AppData\\Roaming\\rox\\hooks.json'
     const legacyKey = `${backslashPath.replace(/\\/g, '/')}:session_start:0:0`
     const original = [
       `[hooks.state."${legacyKey}"]`,
@@ -884,7 +884,7 @@ describe('upsertHookTrustEntries', () => {
     // Why: idempotency guard — repeated auto-install on app start must not
     // accumulate duplicate trust blocks and produce invalid TOML.
     const entry: CodexTrustEntry = {
-      sourcePath: 'C:\\Users\\Rod\\AppData\\Roaming\\orca\\hooks.json',
+      sourcePath: 'C:\\Users\\Rod\\AppData\\Roaming\\rox\\hooks.json',
       eventLabel: 'session_start',
       groupIndex: 0,
       handlerIndex: 0,
@@ -902,7 +902,7 @@ describe('upsertHookTrustEntries', () => {
     // Why: TOML literal-string table keys cannot contain apostrophes, but
     // Windows user/profile paths can.
     const entry: CodexTrustEntry = {
-      sourcePath: "C:\\Users\\O'Connor\\AppData\\Roaming\\orca\\hooks.json",
+      sourcePath: "C:\\Users\\O'Connor\\AppData\\Roaming\\rox\\hooks.json",
       eventLabel: 'session_start',
       groupIndex: 0,
       handlerIndex: 0,
@@ -913,23 +913,23 @@ describe('upsertHookTrustEntries', () => {
     const written = readFileSync(configPath, 'utf-8')
     expect((written.match(/\[hooks\.state\."/g) ?? []).length).toBe(2)
     expect(written).toContain(
-      `[hooks.state."C:\\\\Users\\\\O'Connor\\\\AppData\\\\Roaming\\\\orca\\\\hooks.json:session_start:0:0"]`
+      `[hooks.state."C:\\\\Users\\\\O'Connor\\\\AppData\\\\Roaming\\\\rox\\\\hooks.json:session_start:0:0"]`
     )
     expect(written).toContain(
-      `[hooks.state."C:/Users/O'Connor/AppData/Roaming/orca/hooks.json:session_start:0:0"]`
+      `[hooks.state."C:/Users/O'Connor/AppData/Roaming/rox/hooks.json:session_start:0:0"]`
     )
     expect(written).not.toContain(`[hooks.state.'C:\\Users\\O'Connor`)
   })
 
   it.skipIf(process.platform !== 'win32')(
-    'finds a Codex-written block with lowercased username when Orca key has mixed-case username',
+    'finds a Codex-written block with lowercased username when Rox key has mixed-case username',
     () => {
       // Why: realpathSync.native casing can differ between what Codex wrote
-      // (C:\Users\rod\...) and what Orca resolves (C:\Users\Rod\...).
+      // (C:\Users\rod\...) and what Rox resolves (C:\Users\Rod\...).
       // normalizeHookTrustKeyForLookup case-folds on Windows so the existing block is
       // replaced rather than a duplicate appended.
-      const lowercasePath = 'C:\\Users\\rod\\AppData\\Roaming\\orca\\hooks.json'
-      const mixedCasePath = 'C:\\Users\\Rod\\AppData\\Roaming\\orca\\hooks.json'
+      const lowercasePath = 'C:\\Users\\rod\\AppData\\Roaming\\rox\\hooks.json'
+      const mixedCasePath = 'C:\\Users\\Rod\\AppData\\Roaming\\rox\\hooks.json'
       const literalKey = `${lowercasePath}:session_start:0:0`
       const original = [
         `[hooks.state.'${literalKey}']`,
@@ -1050,7 +1050,7 @@ describe('upsertProjectTrustLevel', () => {
   })
 
   it('updates an existing legacy Windows forward-slash project block', () => {
-    // Why: older Orca builds normalized Windows project paths to forward
+    // Why: older Rox builds normalized Windows project paths to forward
     // slashes; native-backslash hook fixes must not duplicate those blocks.
     const original = [
       '[projects."C:/Users/nw/repo"]',
@@ -1405,8 +1405,8 @@ describe('readHookTrustEntries', () => {
     () => {
       // Why: Codex and realpathSync.native can disagree on user-path casing;
       // status checks still need Map.get(computeTrustKey(...)) to find the row.
-      const rawKey = 'C:\\Users\\rod\\AppData\\Roaming\\orca\\hooks.json:session_start:0:0'
-      const lookupKey = 'C:/Users/Rod/AppData/Roaming/orca/hooks.json:session_start:0:0'
+      const rawKey = 'C:\\Users\\rod\\AppData\\Roaming\\rox\\hooks.json:session_start:0:0'
+      const lookupKey = 'C:/Users/Rod/AppData/Roaming/rox/hooks.json:session_start:0:0'
       const original = [
         `[hooks.state.'${rawKey}']`,
         'enabled = true',

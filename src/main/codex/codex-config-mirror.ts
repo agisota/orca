@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { writeFileAtomically } from '../codex-accounts/fs-utils'
-import { getOrcaManagedCodexHomePath, getSystemCodexHomePath } from './codex-home-paths'
+import { getRoxManagedCodexHomePath, getSystemCodexHomePath } from './codex-home-paths'
 
 function getRuntimeCodexConfigTomlPath(): string {
-  return join(getOrcaManagedCodexHomePath(), 'config.toml')
+  return join(getRoxManagedCodexHomePath(), 'config.toml')
 }
 
 function getSystemCodexConfigTomlPath(): string {
@@ -33,7 +33,7 @@ function syncSystemConfigIntoManagedCodexHomeUnsafe(): void {
   )
   if (!runtimeConfigExists) {
     // Why: trust blocks reference a hooks.json path, so system-home hook trust
-    // entries are not valid in Orca's runtime CODEX_HOME until install remaps them.
+    // entries are not valid in Rox's runtime CODEX_HOME until install remaps them.
     writeFileAtomically(runtimeConfigPath, stripRuntimeOwnedTomlSections(systemConfig))
     return
   }
@@ -95,7 +95,7 @@ function normalizeFeatureSectionLines(lines: string[], start: number, end: numbe
   if (!hasHooksKey) {
     const firstDeprecatedIndex = deprecatedIndexes.shift()
     if (firstDeprecatedIndex !== undefined) {
-      // Why: Codex 0.133 warns on the old key. Mirror into Orca's runtime
+      // Why: Codex 0.133 warns on the old key. Mirror into Rox's runtime
       // config using the new key without rewriting the user's real config.
       lines[firstDeprecatedIndex] = lines[firstDeprecatedIndex]!.replace(
         /^([ \t]*)codex_hooks([ \t]*=)/,
@@ -123,7 +123,7 @@ function mergeSystemCodexConfigIntoRuntime(runtimeConfig: string, systemConfig: 
       .map((section) => getTomlSectionHeaderKey(section.header))
   )
   // Why: ordinary Codex settings should mirror ~/.codex exactly; runtime hook
-  // trust and project trust are written under Orca's managed CODEX_HOME and
+  // trust and project trust are written under Rox's managed CODEX_HOME and
   // must survive the copy unless the user explicitly revoked project trust in
   // the system config.
   return joinTomlBlocks([

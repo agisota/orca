@@ -43,9 +43,9 @@ export type WorktreeCardDetailsHoverProps = WorktreeCardMetaBadgesProps & {
   closeDelay?: number
   onEditIssue?: (event: React.MouseEvent) => void
   onEditComment?: (event: React.MouseEvent) => void
-  onOpenGitHubIssueInOrca?: (event: React.MouseEvent) => void
-  onOpenLinearIssueInOrca?: (event: React.MouseEvent) => void
-  onOpenReviewInOrca?: (event: React.MouseEvent) => void
+  onOpenGitHubIssueInRox?: (event: React.MouseEvent) => void
+  onOpenLinearIssueInRox?: (event: React.MouseEvent) => void
+  onOpenReviewInRox?: (event: React.MouseEvent) => void
   onUnlinkReview?: () => void
   onOpenAutomation?: (event: React.MouseEvent) => void
   onOpenAutomationRun?: (event: React.MouseEvent) => void

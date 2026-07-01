@@ -200,7 +200,7 @@ export class IosEmulatorBackend implements EmulatorBackend {
         )
       }
     }
-    // Why: serve-sim/CoreSimulator can surface Simulator.app while Orca embeds the stream.
+    // Why: serve-sim/CoreSimulator can surface Simulator.app while Rox embeds the stream.
     await hideNativeSimulatorApp().catch(() => {})
     return { ...info, streamCodec: 'mjpeg', backend: 'ios' }
   }

@@ -55,7 +55,7 @@ import type {
   WorkspaceLineage,
   WorkspaceKey,
   GlobalSettings,
-  OrcaWorkspaceLayout,
+  RoxWorkspaceLayout,
   NotificationSettings,
   OnboardingChecklistState,
   OnboardingOutcome,
@@ -299,9 +299,9 @@ function retireLegacyInstructionsForClearedTextActionRecipes(
 // path, causing dev and production instances to share the same file and silently
 // overwrite each other.
 //
-// It also must not be resolved lazily on every call, because app.setName('Orca')
+// It also must not be resolved lazily on every call, because app.setName('Rox')
 // runs before the Store constructor and would change the resolved path from
-// lowercase 'orca' to uppercase 'Orca'. On case-sensitive filesystems (Linux)
+// lowercase 'rox' to uppercase 'Rox'. On case-sensitive filesystems (Linux)
 // this would look in the wrong directory and lose existing user data.
 //
 // Solution: index.ts calls initDataPath() right after configureDevUserDataPath()
@@ -312,7 +312,7 @@ let _userDataDir: string | null = null
 export function initDataPath(): void {
   const userDataDir = app.getPath('userData')
   _userDataDir = userDataDir
-  _dataFile = join(userDataDir, 'orca-data.json')
+  _dataFile = join(userDataDir, 'rox-data.json')
 }
 
 function getDataFile(): string {
@@ -320,7 +320,7 @@ function getDataFile(): string {
     // Safety fallback — should not be hit in normal startup.
     const userDataDir = app.getPath('userData')
     _userDataDir = userDataDir
-    _dataFile = join(userDataDir, 'orca-data.json')
+    _dataFile = join(userDataDir, 'rox-data.json')
   }
   return _dataFile
 }
@@ -329,7 +329,7 @@ function getDataFile(): string {
  * Return the userData directory captured at initDataPath() time, before
  * app.setName() can change how app.getPath('userData') resolves.
  *
- * Subsystems that must share storage with orca-data.json (mobile pairing's
+ * Subsystems that must share storage with rox-data.json (mobile pairing's
  * DeviceRegistry, E2EE keypair, runtime metadata) read this instead of
  * resolving the path late, which on case-sensitive filesystems can land in a
  * different directory and lose paired devices across restarts/updates.
@@ -377,7 +377,7 @@ export function migrateMobilePairingDataToCanonicalUserDataPath(sourceUserDataDi
   }
 }
 
-// Why (issue #1158): keep 5 rolling backups of orca-data.json so a corrupt or
+// Why (issue #1158): keep 5 rolling backups of rox-data.json so a corrupt or
 // empty write leaves at least one earlier copy recoverable. Five snapshots at
 // >=1-hour spacing cover recent work without churning disk on every debounce.
 const BACKUP_COUNT = 5
@@ -442,7 +442,7 @@ function backupPath(dataFile: string, index: number): string {
 function buildWorkspaceDirHistoryForUpdate(
   current: GlobalSettings,
   updates: Partial<GlobalSettings>
-): OrcaWorkspaceLayout[] | null {
+): RoxWorkspaceLayout[] | null {
   if (!('workspaceDir' in updates) && !('nestWorkspaces' in updates)) {
     return null
   }
@@ -509,7 +509,7 @@ function migrateTerminalScrollbackRows(settings: unknown): {
   }
 }
 
-function getWorkspaceLayoutHistoryKey(layout: OrcaWorkspaceLayout): string {
+function getWorkspaceLayoutHistoryKey(layout: RoxWorkspaceLayout): string {
   return `${normalizeRuntimePathForComparison(layout.path)}:${layout.nestWorkspaces}`
 }
 
@@ -758,7 +758,7 @@ function normalizeNotificationSettings(value: unknown): NotificationSettings {
     rawSoundId === 'beep' ||
     rawSoundId === 'custom'
       ? rawSoundId
-      : rawSoundId === 'orca' || rawSoundId === 'chime'
+      : rawSoundId === 'rox' || rawSoundId === 'chime'
         ? 'two-tone'
         : rawSoundId === 'pop'
           ? 'blop'
@@ -1153,7 +1153,7 @@ function normalizeLoadedOnboardingState(
   input: unknown,
   defaults: OnboardingState
 ): OnboardingState {
-  // Why: if we successfully parsed an existing orca-data.json that lacks an
+  // Why: if we successfully parsed an existing rox-data.json that lacks an
   // onboarding block, this is an upgrade-cohort user — backfill as completed
   // (not dismissed) so they don't get dropped into the wizard regardless of
   // whether they currently have repos, SSH targets, or just non-default
@@ -2628,7 +2628,7 @@ export class Store {
 
   private load(allowBackupRecovery = true): PersistedState {
     // Capture once, at the top: this is the unambiguous "has the user run
-    // Orca before?" signal used by the telemetry cohort migration below.
+    // Rox before?" signal used by the telemetry cohort migration below.
     // Field-based inference (e.g., `settings.telemetry` presence) does not
     // work on the telemetry release itself — `telemetry` is new here, so it
     // would be absent on every pre-telemetry install and misclassify existing
@@ -3171,7 +3171,7 @@ export class Store {
 
     // Corrupt-file catch path and "no file on disk" path converge here. The
     // telemetry migration below runs on whichever branch produced `result`,
-    // because a user whose `orca-data.json` got corrupted is not a fresh
+    // because a user whose `rox-data.json` got corrupted is not a fresh
     // install of the telemetry release — they still count as existing and
     // must see the opt-in banner, not the default-on toast.
     if (result === null && allowBackupRecovery) {

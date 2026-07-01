@@ -242,7 +242,7 @@ const TERMINAL_KEYBOARD_DISMISS_ACTION_SHEET_FALLBACK_MS = 450
 // (Data(contentsOf:)) cannot decode large base64 data URIs — it needs a file:// URI.
 const resizeMobileClipboardImage: MobileClipboardImageResizer = async (source, target) => {
   const base64 = source.replace(CLIPBOARD_IMAGE_DATA_URL_PREFIX_RE, '')
-  const file = new FsFile(Paths.cache, `orca-clip-resize-${Date.now()}.png`)
+  const file = new FsFile(Paths.cache, `rox-clip-resize-${Date.now()}.png`)
   let context: ReturnType<typeof ImageManipulator.manipulate> | null = null
   let rendered: Awaited<
     ReturnType<ReturnType<typeof ImageManipulator.manipulate>['renderAsync']>
@@ -925,7 +925,7 @@ export default function SessionScreen() {
   // command bar; reloaded on focus so a Settings → Terminal toggle takes effect on return.
   const [autocompleteEnabled, setAutocompleteEnabled] = useState(false)
   const [terminalLinkOpenMode, setTerminalLinkOpenMode] =
-    useState<MobileTerminalLinkOpenMode>('orca-browser')
+    useState<MobileTerminalLinkOpenMode>('rox-browser')
   const [liveInputCapture, setLiveInputCapture] = useState('')
   const [liveInputTerminalHandles, setLiveInputTerminalHandles] = useState<Set<string>>(
     () => new Set()
@@ -1055,7 +1055,7 @@ export default function SessionScreen() {
   const pendingActiveSessionTabIdRef = useRef<string | null>(null)
   const pendingActiveTerminalHandleRef = useRef<string | null>(null)
   // Why: a browser tab opened from a terminal-tapped HTML must be focused as an
-  // Orca session tab (bridge auto-activate only flags the live webContents, not
+  // Rox session tab (bridge auto-activate only flags the live webContents, not
   // the app-level active tab). We remember the page id and, once its session tab
   // syncs, activate it through the normal switchSessionTab path (which also makes
   // switching back to the terminal work). A ref breaks the callback dep cycle.
@@ -2630,10 +2630,7 @@ export default function SessionScreen() {
 
   useEffect(() => {
     if (hostId && worktreeId) {
-      void AsyncStorage.setItem(
-        'orca:last-visited-worktree',
-        JSON.stringify({ hostId, worktreeId })
-      )
+      void AsyncStorage.setItem('rox:last-visited-worktree', JSON.stringify({ hostId, worktreeId }))
     }
   }, [hostId, worktreeId])
 

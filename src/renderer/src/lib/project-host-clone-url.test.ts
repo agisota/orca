@@ -22,11 +22,11 @@ describe('getProjectHostCloneUrl', () => {
           providerIdentity: {
             provider: 'github',
             owner: ' stablyai ',
-            repo: ' orca '
+            repo: ' rox '
           }
         })
       )
-    ).toBe('https://github.com/stablyai/orca.git')
+    ).toBe('https://github.com/stablyai/rox.git')
   })
 
   it('returns null when provider identity is missing or incomplete', () => {
@@ -37,7 +37,7 @@ describe('getProjectHostCloneUrl', () => {
           providerIdentity: {
             provider: 'github',
             owner: '',
-            repo: 'orca'
+            repo: 'rox'
           }
         })
       )

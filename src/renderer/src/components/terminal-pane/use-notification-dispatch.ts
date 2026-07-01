@@ -14,7 +14,7 @@ import {
   isCurrentLivePaneKey
 } from './terminal-notification-state'
 import {
-  isOrcaWindowForegroundFocused,
+  isRoxWindowForegroundFocused,
   isVisibleForegroundPaneKey
 } from './terminal-notification-pane-visibility'
 
@@ -118,9 +118,9 @@ export function dispatchTerminalNotification(
     // only the exact active pane counts as already viewed.
     const shouldMarkUnread = event.paneKey
       ? !isVisibleForegroundPaneKey(state, worktreeId, event.paneKey)
-      : state.activeWorktreeId !== worktreeId || !isOrcaWindowForegroundFocused()
+      : state.activeWorktreeId !== worktreeId || !isRoxWindowForegroundFocused()
     if (shouldMarkUnread) {
-      // Why: activeWorktreeId is only in-app selection. If Orca is backgrounded,
+      // Why: activeWorktreeId is only in-app selection. If Rox is backgrounded,
       // a selected chat finishing still needs unread/Dock attention.
       state.markWorktreeUnread(worktreeId)
       if (event.paneKey) {

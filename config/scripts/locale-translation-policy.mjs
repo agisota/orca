@@ -1,10 +1,12 @@
 import { CJK_LATIN_SPACED_TERMS } from './locale-cjk-latin-spaced-terms.mjs'
 import { isScreenCursorContext } from './locale-screen-cursor-exemptions.mjs'
+import { BRAND_MISTRANSLATIONS } from './locale-brand-mistranslations.mjs'
 import { LOCALE_KEY_OVERRIDES } from './locale-key-overrides.mjs'
 import { LOCALE_PHRASE_FIXES } from './locale-phrase-fixes.mjs'
 import { SEARCH_KEYWORD_OVERRIDES } from './locale-search-keyword-overrides.mjs'
 import { LOCALE_VALUE_OVERRIDES } from './locale-value-overrides.mjs'
 
+export { BRAND_MISTRANSLATIONS } from './locale-brand-mistranslations.mjs'
 export { LOCALE_KEY_OVERRIDES } from './locale-key-overrides.mjs'
 export { LOCALE_PHRASE_FIXES } from './locale-phrase-fixes.mjs'
 export { SEARCH_KEYWORD_OVERRIDES } from './locale-search-keyword-overrides.mjs'
@@ -55,7 +57,7 @@ export const NEVER_TRANSLATE_VALUES = new Set([
   'OpenClaw',
   'OpenCode',
   'OpenCode Go',
-  'Orca',
+  'Rox',
   'Pi',
   'PostHog',
   'Qwen Code',
@@ -163,7 +165,7 @@ export const NEVER_TRANSLATE_VALUES = new Set([
   '/home/user',
   '/home/user/project',
   '/path/to/destination',
-  '.orca/issue-command',
+  '.rox/issue-command',
   'PLAN.md',
   'feat/mobile-page',
   'sk-...',
@@ -176,165 +178,42 @@ export const NEVER_TRANSLATE_VALUES = new Set([
   'Claude Code'
 ])
 
-export const BRAND_MISTRANSLATIONS = {
-  ko: {
-    Codex: ['사본', '코덱스'],
-    Gemini: ['쌍둥이자리'],
-    Claude: ['클로드'],
-    Grok: ['그록'],
-    Orca: ['오르카', '범고래'],
-    Cursor: ['커서'],
-    OpenCode: ['오픈코드'],
-    OpenClaw: ['오픈클로'],
-    OpenClaude: ['오픈클로드'],
-    Antigravity: ['반중력'],
-    Continue: ['계속하다'],
-    Charm: ['매력'],
-    Goose: ['거위'],
-    Pi: ['파이'],
-    'GitHub Copilot': ['GitHub 코파일럿', '코파일럿'],
-    Git: ['힘내'],
-    Discord: ['디스코드'],
-    Linear: ['선형'],
-    Agent: ['에이전트'],
-    Agents: ['에이전트'],
-    agent: ['에이전트'],
-    agents: ['에이전트'],
-    Commit: ['커밋'],
-    Commits: ['커밋'],
-    commit: ['커밋'],
-    commits: ['커밋'],
-    Markdown: ['마크다운', '가격 인하'],
-    markdown: ['마크다운', '가격 인하'],
-    Repo: ['저장소', '레포'],
-    Repos: ['저장소', '레포'],
-    repo: ['저장소', '레포'],
-    repos: ['저장소', '레포'],
-    Terminal: ['터미널'],
-    Terminals: ['터미널'],
-    terminal: ['터미널'],
-    terminals: ['터미널']
-  },
+export const NATIVE_PICKER_LABELS = {
   zh: {
-    Codex: ['法典'],
-    Gemini: ['双子座'],
-    Claude: ['克洛德', '克劳德'],
-    Grok: ['格罗克'],
-    Orca: ['虎鲸', '逆戟鲸'],
-    Cursor: ['光标'],
-    OpenCode: ['开放代码'],
-    OpenClaw: ['开爪'],
-    OpenClaude: ['开放克劳德'],
-    Antigravity: ['反重力'],
-    Continue: ['继续'],
-    Charm: ['魅力'],
-    Goose: ['鹅'],
-    Pi: ['圆周率'],
-    Droid: ['机器人'],
-    'GitHub Copilot': ['GitHub 副驾驶', '副驾驶'],
-    Bitbucket: ['位桶'],
-    Linear: ['线性', '线形'],
-    Jira: ['吉拉'],
-    Tailscale: ['尾鳞', '尾鱗'],
-    Agent: ['代理', '智能体'],
-    Agents: ['代理', '智能体'],
-    agent: ['代理', '智能体'],
-    agents: ['代理', '智能体'],
-    Commit: ['提交'],
-    Commits: ['提交'],
-    commit: ['提交'],
-    commits: ['提交'],
-    Markdown: ['降价'],
-    markdown: ['降价'],
-    Repo: ['存储库', '仓库', '回购协议', '回购'],
-    Repos: ['存储库', '仓库', '回购协议', '回购'],
-    repo: ['存储库', '仓库', '回购协议', '回购'],
-    repos: ['存储库', '仓库', '回购协议', '回购'],
-    Terminal: ['终端', '端子'],
-    Terminals: ['终端', '端子'],
-    terminal: ['终端', '端子'],
-    terminals: ['终端', '端子'],
-    Bash: ['重击'],
-    PowerShell: ['电源外壳'],
-    REST: ['休息'],
-    HEAD: ['头'],
-    Swift: ['迅速'],
-    Rust: ['锈'],
-    'Claude Code': ['Claude·科德'],
-    'Git AI Author': ['Git AI 作者']
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
+  },
+  ko: {
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
   },
   ja: {
-    Codex: ['法典', 'コーデックス'],
-    Gemini: ['双子座'],
-    Claude: ['クロード'],
-    Grok: ['グロック'],
-    Orca: ['シャチ', '逆戟鲸', 'オルカ'],
-    Cursor: ['カーソル'],
-    OpenCode: ['オープンコード', 'オープン・コード'],
-    OpenClaw: ['オープンクロー'],
-    OpenClaude: ['オープンクロード'],
-    Antigravity: ['反重力'],
-    Continue: ['続ける', '続行'],
-    Charm: ['魅力'],
-    Goose: ['ガチョウ', '雁'],
-    Pi: ['円周率'],
-    Droid: ['ロボット', 'ドロイド'],
-    'GitHub Copilot': ['GitHub コパイロット', 'コパイロット'],
-    Discord: ['不和'],
-    Linear: ['線形'],
-    Agent: ['エージェント'],
-    Agents: ['エージェント'],
-    agent: ['エージェント'],
-    agents: ['エージェント'],
-    Commit: ['コミット'],
-    Commits: ['コミット'],
-    commit: ['コミット'],
-    commits: ['コミット'],
-    Markdown: ['マークダウン'],
-    markdown: ['マークダウン'],
-    Repo: ['リポジトリ', 'リポ'],
-    Repos: ['リポジトリ', 'リポ'],
-    repo: ['リポジトリ', 'リポ'],
-    repos: ['リポジトリ', 'リポ'],
-    Terminal: ['ターミナル', '端子'],
-    Terminals: ['ターミナル', '端子'],
-    terminal: ['ターミナル', '端子'],
-    terminals: ['ターミナル', '端子']
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
   },
   es: {
-    Codex: ['códice', 'Códice'],
-    Gemini: ['Géminis'],
-    Claude: ['claudia', 'Claudia'],
-    Orca: ['orca', 'Orcas', 'orcas'],
-    OpenCode: ['código abierto', 'Código abierto'],
-    OpenClaude: ['Openclaude'],
-    Antigravity: ['antigravedad', 'Antigravedad'],
-    'GitHub Copilot': ['Copiloto de GitHub'],
-    Discord: ['discordia'],
-    Linear: ['lineal', 'Lineal'],
-    Jira: ['jira'],
-    Agent: ['Agente', 'agente'],
-    Agents: ['Agentes', 'agentes'],
-    agent: ['agente'],
-    agents: ['agentes'],
-    Commit: ['Confirmación', 'confirmación', 'Confirmar', 'Comprometerse'],
-    Commits: ['Confirmaciones', 'confirmaciones', 'Compromisos', 'compromisos', 'Se compromete'],
-    commit: ['confirmación', 'confirmar', 'comprometerse', 'compromiso'],
-    commits: ['confirmaciones', 'compromisos'],
-    Markdown: ['Reducción', 'reducción', 'Rebaja', 'rebaja', 'rebajas'],
-    markdown: ['reducción', 'rebaja', 'rebajas'],
-    Repo: ['Repositorio', 'repositorio'],
-    Repos: ['Repositorios', 'repositorios'],
-    repo: ['repositorio'],
-    repos: ['repositorios']
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
+  },
+  ru: {
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
   }
-}
-
-export const NATIVE_PICKER_LABELS = {
-  zh: { chinese: '中文（简体）', korean: '한국어', japanese: '日本語', spanish: 'Español' },
-  ko: { chinese: '中文（简体）', korean: '한국어', japanese: '日本語', spanish: 'Español' },
-  ja: { chinese: '中文（简体）', korean: '한국어', japanese: '日本語', spanish: 'Español' },
-  es: { chinese: '中文（简体）', korean: '한국어', japanese: '日本語', spanish: 'Español' }
 }
 
 const CJK_LATIN_SPACED_TERM_PATTERN = CJK_LATIN_SPACED_TERMS.join('|')
@@ -347,7 +226,7 @@ export function shouldPreserveEnglishValue(enValue, key = '') {
   if (!enValue?.trim()) {
     return true
   }
-  if (/^https?:\/\//.test(enValue) || enValue.startsWith('orca://')) {
+  if (/^https?:\/\//.test(enValue) || enValue.startsWith('rox://')) {
     return true
   }
   if (isEnglishOnlyKey(key)) {
@@ -423,7 +302,7 @@ function applyCjkLatinTermSpacing(localeValue, locale) {
     )
   if (locale === 'ko') {
     // Korean particles attach to the noun (no space) only when the particle is a complete token at a
-    // boundary — re-glue "Orca 에"/"PR 을"/"에서는" but keep "Jira 이슈"/"Orca 로고"/"agent 에뮬레이터".
+    // boundary — re-glue "Rox 에"/"PR 을"/"에서는" but keep "Jira 이슈"/"Rox 로고"/"agent 에뮬레이터".
     result = result.replace(
       new RegExp(
         `(${CJK_LATIN_SPACED_TERM_PATTERN}) ((?:에서|에게|에는|에선|으로|로서|로써|부터|까지|보다|처럼|은|는|이|가|을|를|와|과|의|에|로|도|만)+)(?=$|[\\s.,!?…·:;)\\]}"'」』])`,
@@ -497,19 +376,19 @@ export function repairTranslatedValue({ key, enValue, localeValue, locale }) {
     result = applyCjkLatinTermSpacing(result, locale)
   }
 
-  if (enValue.includes('orca://')) {
-    result = result.replace(/虎鲸:\/\//g, 'orca://')
+  if (enValue.includes('rox://')) {
+    result = result.replace(/虎鲸:\/\//g, 'rox://')
   }
 
-  if (enValue === 'Orca' || enValue.startsWith('Orca ')) {
+  if (enValue === 'Rox' || enValue.startsWith('Rox ')) {
     result = result
-      .replaceAll('虎鲸', 'Orca')
-      .replaceAll('逆戟鲸', 'Orca')
-      .replaceAll('シャチ', 'Orca')
+      .replaceAll('虎鲸', 'Rox')
+      .replaceAll('逆戟鲸', 'Rox')
+      .replaceAll('シャチ', 'Rox')
   }
 
-  if (enValue.includes('orca://')) {
-    result = result.replace(/シャチ:\/\//g, 'orca://')
+  if (enValue.includes('rox://')) {
+    result = result.replace(/シャチ:\/\//g, 'rox://')
   }
 
   return result
@@ -567,22 +446,22 @@ export function repairCatalog(enCatalog, localeCatalog, locale) {
 
   if (localeCatalog.menu) {
     if (locale === 'zh') {
-      if (localeCatalog.menu.exploreOrca !== '探索 Orca') {
-        localeCatalog.menu.exploreOrca = '探索 Orca'
+      if (localeCatalog.menu.exploreRox !== '探索 Rox') {
+        localeCatalog.menu.exploreRox = '探索 Rox'
         repaired += 1
       }
-      if (localeCatalog.menu.gettingStarted !== 'Orca 入门') {
-        localeCatalog.menu.gettingStarted = 'Orca 入门'
+      if (localeCatalog.menu.gettingStarted !== 'Rox 入门') {
+        localeCatalog.menu.gettingStarted = 'Rox 入门'
         repaired += 1
       }
     }
     if (locale === 'ko') {
-      if (localeCatalog.menu.exploreOrca !== 'Orca 둘러보기') {
-        localeCatalog.menu.exploreOrca = 'Orca 둘러보기'
+      if (localeCatalog.menu.exploreRox !== 'Rox 둘러보기') {
+        localeCatalog.menu.exploreRox = 'Rox 둘러보기'
         repaired += 1
       }
-      if (localeCatalog.menu.gettingStarted !== 'Orca 시작하기') {
-        localeCatalog.menu.gettingStarted = 'Orca 시작하기'
+      if (localeCatalog.menu.gettingStarted !== 'Rox 시작하기') {
+        localeCatalog.menu.gettingStarted = 'Rox 시작하기'
         repaired += 1
       }
     }

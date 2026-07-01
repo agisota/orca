@@ -206,8 +206,8 @@ function buildRemoteLinearIssueRequest(
     depth: clampLinearIssueDepth(requestedDepth),
     context: {
       remote: true,
-      ...(env.ORCA_WORKTREE_ID ? { worktreeId: env.ORCA_WORKTREE_ID } : {}),
-      ...(env.ORCA_TERMINAL_HANDLE ? { terminalHandle: env.ORCA_TERMINAL_HANDLE } : {})
+      ...(env.ROX_WORKTREE_ID ? { worktreeId: env.ROX_WORKTREE_ID } : {}),
+      ...(env.ROX_TERMINAL_HANDLE ? { terminalHandle: env.ROX_TERMINAL_HANDLE } : {})
     }
   }
 }

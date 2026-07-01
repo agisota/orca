@@ -332,7 +332,7 @@ describe('spawnSystemSsh', () => {
 
     const promise = writeFileViaSystemSsh(
       createTarget(),
-      'C:/Users/me/.orca-remote/relay/.version',
+      'C:/Users/me/.rox-remote/relay/.version',
       '0.1.0',
       { hostPlatform }
     )
@@ -347,7 +347,7 @@ describe('spawnSystemSsh', () => {
   })
 
   it('uploads directories to Windows system SSH targets in one PowerShell batch', async () => {
-    const localDir = mkdtempSync(join(tmpdir(), 'orca-system-ssh-upload-'))
+    const localDir = mkdtempSync(join(tmpdir(), 'rox-system-ssh-upload-'))
     writeFileSync(join(localDir, 'relay.js'), 'console.log("relay")')
     const spawned: EventedProcess[] = []
     spawnMock.mockImplementation(() => {
@@ -358,12 +358,9 @@ describe('spawnSystemSsh', () => {
     })
 
     try {
-      await uploadDirectoryViaSystemSsh(
-        createTarget(),
-        localDir,
-        'C:/Users/me/.orca-remote/relay',
-        { hostPlatform: getRemoteHostPlatform('win32-x64') }
-      )
+      await uploadDirectoryViaSystemSsh(createTarget(), localDir, 'C:/Users/me/.rox-remote/relay', {
+        hostPlatform: getRemoteHostPlatform('win32-x64')
+      })
     } finally {
       rmSync(localDir, { recursive: true, force: true })
     }
@@ -380,10 +377,10 @@ describe('spawnSystemSsh', () => {
     }[]
     expect(payload).toEqual(
       expect.arrayContaining([
-        { kind: 'directory', path: 'C:/Users/me/.orca-remote/relay' },
+        { kind: 'directory', path: 'C:/Users/me/.rox-remote/relay' },
         {
           kind: 'file',
-          path: 'C:/Users/me/.orca-remote/relay/relay.js',
+          path: 'C:/Users/me/.rox-remote/relay/relay.js',
           contentsBase64: Buffer.from('console.log("relay")').toString('base64')
         }
       ])

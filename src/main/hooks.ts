@@ -6,12 +6,12 @@ import { getDefaultRepoHookSettings } from '../shared/constants'
 import { getRuntimePathBasename } from '../shared/cross-platform-path'
 import { resolveHookCommandSourcePolicy } from '../shared/hook-command-source-policy'
 import { shouldWaitForSetupBeforeAgentStartup } from '../shared/setup-agent-startup-policy'
-import { parseOrcaYaml } from '../shared/orca-yaml'
+import { parseRoxYaml } from '../shared/rox-yaml'
 import { gitExecFileSync } from './git/runner'
 import { isWslPath, parseWslPath, toWindowsWslPath, toLinuxPath } from './wsl'
 import type {
   HookCommandSourcePolicy,
-  OrcaHooks,
+  RoxHooks,
   Repo,
   SetupDecision,
   SetupRunPolicy,
@@ -34,38 +34,38 @@ function getHookShell(): string | undefined {
   return '/bin/bash'
 }
 
-export { parseOrcaYaml }
+export { parseRoxYaml }
 
 /**
- * Load hooks from orca.yaml in the given repo root.
+ * Load hooks from rox.yaml in the given repo root.
  */
-export function loadHooks(repoPath: string): OrcaHooks | null {
-  const yamlPath = join(repoPath, 'orca.yaml')
+export function loadHooks(repoPath: string): RoxHooks | null {
+  const yamlPath = join(repoPath, 'rox.yaml')
   if (!existsSync(yamlPath)) {
     return null
   }
 
   try {
     const content = readFileSync(yamlPath, 'utf-8')
-    return parseOrcaYaml(content)
+    return parseRoxYaml(content)
   } catch {
     return null
   }
 }
 
 /**
- * Check whether an orca.yaml exists for a repo.
+ * Check whether a rox.yaml exists for a repo.
  */
 export function hasHooksFile(repoPath: string): boolean {
-  return existsSync(join(repoPath, 'orca.yaml'))
+  return existsSync(join(repoPath, 'rox.yaml'))
 }
 
-// Why: when a newer Orca release adds a top-level key to `orca.yaml` (like
+// Why: when a newer Rox release adds a top-level key to `rox.yaml` (like
 // `issueCommand` was added here), older versions that don't recognise it will
-// return `null` from `parseOrcaYaml` and show a confusing "could not be parsed"
+// return `null` from `parseRoxYaml` and show a confusing "could not be parsed"
 // error.  Detecting well-formed but unrecognised keys lets the UI suggest an
 // update instead of implying the file is broken.
-const RECOGNIZED_ORCA_YAML_KEYS = new Set([
+const RECOGNIZED_ROX_YAML_KEYS = new Set([
   'scripts',
   'issueCommand',
   'defaultTabs',
@@ -73,18 +73,18 @@ const RECOGNIZED_ORCA_YAML_KEYS = new Set([
 ])
 
 /**
- * Return true when `orca.yaml` contains at least one top-level key that this
- * version of Orca does not handle.
+ * Return true when `rox.yaml` contains at least one top-level key that this
+ * version of Rox does not handle.
  */
-export function hasUnrecognizedOrcaYamlKeys(repoPath: string): boolean {
+export function hasUnrecognizedRoxYamlKeys(repoPath: string): boolean {
   try {
-    const content = readFileSync(join(repoPath, 'orca.yaml'), 'utf-8')
+    const content = readFileSync(join(repoPath, 'rox.yaml'), 'utf-8')
     for (const line of iterateLfScriptLines(content)) {
       // Why: bare `key:` at end-of-line (no trailing space) is valid YAML for
       // a mapping with a block value on the next line. Match both forms so
       // newer keys like `futureFeature:\n  nested` are still detected.
       const m = line.match(/^([A-Za-z][A-Za-z0-9_-]*):(\s|$)/)
-      if (m != null && !RECOGNIZED_ORCA_YAML_KEYS.has(m[1])) {
+      if (m != null && !RECOGNIZED_ROX_YAML_KEYS.has(m[1])) {
         return true
       }
     }
@@ -95,15 +95,15 @@ export function hasUnrecognizedOrcaYamlKeys(repoPath: string): boolean {
 }
 
 // ─── Issue command files ────────────────────────────────────────────────
-// Why: `orca.yaml` is the tracked, project-wide defaults surface, while
-// `.orca/issue-command` remains the per-user override. Keeping the local file in
-// `.orca/` lets users customize agent automation without editing committed config.
+// Why: `rox.yaml` is the tracked, project-wide defaults surface, while
+// `.rox/issue-command` remains the per-user override. Keeping the local file in
+// `.rox/` lets users customize agent automation without editing committed config.
 
-const ORCA_DIR = '.orca'
+const ROX_DIR = '.rox'
 const ISSUE_COMMAND_FILENAME = 'issue-command'
 
 export function getIssueCommandFilePath(repoPath: string): string {
-  return join(repoPath, ORCA_DIR, ISSUE_COMMAND_FILENAME)
+  return join(repoPath, ROX_DIR, ISSUE_COMMAND_FILENAME)
 }
 
 export function getSharedIssueCommand(repoPath: string): string | null {
@@ -147,9 +147,9 @@ export function readIssueCommand(repoPath: string): ResolvedIssueCommand {
 }
 
 /**
- * Write the per-user issue command override to `{repoRoot}/.orca/issue-command`.
- * Creates `.orca/` and ensures it is in `.gitignore` on first write.
- * If content is empty, deletes only the override so the shared `orca.yaml`
+ * Write the per-user issue command override to `{repoRoot}/.rox/issue-command`.
+ * Creates `.rox/` and ensures it is in `.gitignore` on first write.
+ * If content is empty, deletes only the override so the shared `rox.yaml`
  * command becomes effective again.
  */
 export function writeIssueCommand(repoPath: string, content: string): void {
@@ -162,11 +162,11 @@ export function writeIssueCommand(repoPath: string, content: string): void {
       return
     }
 
-    const orcaDir = join(repoPath, ORCA_DIR)
-    if (!existsSync(orcaDir)) {
-      mkdirSync(orcaDir, { recursive: true })
+    const roxDir = join(repoPath, ROX_DIR)
+    if (!existsSync(roxDir)) {
+      mkdirSync(roxDir, { recursive: true })
     }
-    ensureOrcaDirIgnored(repoPath)
+    ensureRoxDirIgnored(repoPath)
     writeFileSync(filePath, `${trimmed}\n`, 'utf-8')
   } catch (err) {
     console.error('[hooks] Failed to write issue command:', err)
@@ -177,24 +177,24 @@ export function writeIssueCommand(repoPath: string, content: string): void {
 }
 
 /**
- * Ensure `.orca` is listed in the repo's `.gitignore` so the per-user
+ * Ensure `.rox` is listed in the repo's `.gitignore` so the per-user
  * directory is never accidentally committed.
  */
-function ensureOrcaDirIgnored(repoPath: string): void {
+function ensureRoxDirIgnored(repoPath: string): void {
   const gitignorePath = join(repoPath, '.gitignore')
   try {
     if (existsSync(gitignorePath)) {
       const content = readFileSync(gitignorePath, 'utf-8')
-      if (/^\.orca\/?$/m.test(content)) {
+      if (/^\.rox\/?$/m.test(content)) {
         return
       }
       const separator = content.endsWith('\n') ? '' : '\n'
-      writeFileSync(gitignorePath, `${content}${separator}.orca\n`, 'utf-8')
+      writeFileSync(gitignorePath, `${content}${separator}.rox\n`, 'utf-8')
     } else {
-      writeFileSync(gitignorePath, '.orca\n', 'utf-8')
+      writeFileSync(gitignorePath, '.rox\n', 'utf-8')
     }
   } catch {
-    console.warn('[hooks] Could not update .gitignore to exclude .orca')
+    console.warn('[hooks] Could not update .gitignore to exclude .rox')
   }
 }
 
@@ -219,8 +219,8 @@ function getEffectiveHookScript(
 
 export function getEffectiveHooksFromConfig(
   repo: Repo,
-  yamlHooks: OrcaHooks | null
-): OrcaHooks | null {
+  yamlHooks: RoxHooks | null
+): RoxHooks | null {
   const localSetup = repo.hookSettings?.scripts.setup
   const localArchive = repo.hookSettings?.scripts.archive
   const rawPolicy = repo.hookSettings?.commandSourcePolicy
@@ -237,7 +237,7 @@ export function getEffectiveHooksFromConfig(
     return null
   }
 
-  // Why: committed `orca.yaml` and local Settings commands can intentionally
+  // Why: committed `rox.yaml` and local Settings commands can intentionally
   // coexist, but the source policy defines whether the committed file is an
   // authoritative boundary, local settings are authoritative, or both run.
   return {
@@ -248,7 +248,7 @@ export function getEffectiveHooksFromConfig(
   }
 }
 
-export function getEffectiveHooks(repo: Repo, worktreePath?: string): OrcaHooks | null {
+export function getEffectiveHooks(repo: Repo, worktreePath?: string): RoxHooks | null {
   const hooksRoot = worktreePath ?? repo.path
   return getEffectiveHooksFromConfig(repo, loadHooks(hooksRoot))
 }
@@ -273,7 +273,7 @@ export function shouldRunSetupForCreate(repo: Repo, decision: SetupDecision = 'i
   return policy === 'run-by-default'
 }
 
-export function getDefaultTabCommandTrustContent(hooks: OrcaHooks | null): string {
+export function getDefaultTabCommandTrustContent(hooks: RoxHooks | null): string {
   const commands = (hooks?.defaultTabs ?? [])
     .map((tab, index) => {
       const command = tab.command?.trim()
@@ -288,7 +288,7 @@ export function getDefaultTabCommandTrustContent(hooks: OrcaHooks | null): strin
 }
 
 export function getDefaultTabsLaunch(
-  hooks: OrcaHooks | null,
+  hooks: RoxHooks | null,
   repo: Repo,
   decision: SetupDecision = 'inherit'
 ): WorktreeDefaultTabsLaunch | undefined {
@@ -303,7 +303,7 @@ export function getDefaultTabsLaunch(
       hasLocalScript: Boolean(repo.hookSettings?.scripts.setup?.trim())
     }
   )
-  // Why: default tab commands come from committed `orca.yaml`; a repo set to
+  // Why: default tab commands come from committed `rox.yaml`; a repo set to
   // local-only may still use shared titles/colors, but must not execute them.
   const canRunSharedCommands = sharedCommandPolicy !== 'local-only'
   const runCommands =
@@ -341,9 +341,9 @@ export function getSetupCommandSource(
 
 function getSetupEnvVars(repo: Repo, worktreePath: string): Record<string, string> {
   return {
-    ORCA_ROOT_PATH: repo.path,
-    ORCA_WORKTREE_PATH: worktreePath,
-    ORCA_WORKSPACE_NAME: getRuntimePathBasename(worktreePath),
+    ROX_ROOT_PATH: repo.path,
+    ROX_WORKTREE_PATH: worktreePath,
+    ROX_WORKSPACE_NAME: getRuntimePathBasename(worktreePath),
     // Compat with conductor.json users
     CONDUCTOR_ROOT_PATH: repo.path,
     GHOSTX_ROOT_PATH: repo.path
@@ -519,7 +519,7 @@ function createWorktreeRunnerScript(
   // Why: linked git worktrees use a `.git` file that points at the real gitdir,
   // so writing under `${worktreePath}/.git/...` fails. `git rev-parse --git-path`
   // resolves the actual per-worktree git storage path safely across platforms.
-  const gitRelPath = useWindowsFormat ? `orca/${runnerBaseName}.cmd` : `orca/${runnerBaseName}.sh`
+  const gitRelPath = useWindowsFormat ? `rox/${runnerBaseName}.cmd` : `rox/${runnerBaseName}.sh`
   let runnerScriptPath = getGitPath(worktreePath, gitRelPath, runtimeTarget)
 
   // Why: for WSL worktrees, getGitPath returns a Linux path (e.g. /home/user/...)
@@ -543,8 +543,8 @@ function createWorktreeRunnerScript(
     chmodSync(runnerScriptPath, 0o755)
   }
 
-  // Why: when the worktree is on WSL, env vars like ORCA_ROOT_PATH and
-  // ORCA_WORKTREE_PATH contain Windows UNC paths. The setup script runs
+  // Why: when the worktree is on WSL, env vars like ROX_ROOT_PATH and
+  // ROX_WORKTREE_PATH contain Windows UNC paths. The setup script runs
   // inside WSL bash, so translate them to Linux paths.
   if (wslWorktree) {
     for (const key of Object.keys(envVars)) {
@@ -587,8 +587,8 @@ export function runHook(
     const escapedCwd = wslInfo.linuxPath.replace(/'/g, "'\\''")
     const escapedScript = script.replace(/'/g, "'\\''")
     const bashCmd = `cd '${escapedCwd}' && ${escapedScript}`
-    // Why: translate ORCA_ROOT_PATH / ORCA_WORKTREE_PATH to Linux paths so
-    // hook scripts that reference $ORCA_WORKTREE_PATH get usable paths
+    // Why: translate ROX_ROOT_PATH / ROX_WORKTREE_PATH to Linux paths so
+    // hook scripts that reference $ROX_WORKTREE_PATH get usable paths
     // inside WSL, not Windows UNC paths.
     const envVars = getSetupEnvVars(repo, cwd)
     const wslEnv: Record<string, string> = {}

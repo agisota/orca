@@ -323,7 +323,7 @@ export class SshConnection {
         this.proxyProcess?.kill()
         this.proxyProcess = null
         try {
-          // Why: on macOS, per-app network policy can block Orca's direct
+          // Why: on macOS, per-app network policy can block Rox's direct
           // TCP socket while the system OpenSSH binary is still allowed.
           await this.doSystemSshProbe(connectGeneration)
           return
@@ -452,7 +452,7 @@ export class SshConnection {
 
     // Why: this probe runs before remote platform detection. A raw echo works
     // under POSIX shells, cmd.exe, and PowerShell; `/bin/sh` wrapping does not.
-    const channel = this.spawnTrackedSystemSshCommand('echo ORCA-SYSTEM-SSH-OK', {
+    const channel = this.spawnTrackedSystemSshCommand('echo ROX-SYSTEM-SSH-OK', {
       wrapCommand: false
     })
     try {
@@ -491,7 +491,7 @@ export class SshConnection {
               reject(new Error('SSH connection attempt was cancelled'))
               return
             }
-            if (code !== 0 || !stdout.includes('ORCA-SYSTEM-SSH-OK')) {
+            if (code !== 0 || !stdout.includes('ROX-SYSTEM-SSH-OK')) {
               reject(
                 new Error(
                   `System SSH probe failed${code != null ? ` (exit ${code})` : ''}.${stderr ? ` stderr: ${stderr.trim()}` : ''}`
@@ -803,7 +803,7 @@ export function shouldUseSystemSshTransport(
   resolved: Pick<SshResolvedConfig, 'proxyUseFdpass' | 'proxyCommand' | 'proxyJump'> | null
 ): boolean {
   return (
-    process.env.ORCA_SSH_FORCE_SYSTEM_TRANSPORT === '1' ||
+    process.env.ROX_SSH_FORCE_SYSTEM_TRANSPORT === '1' ||
     target.proxyCommand != null ||
     target.jumpHost != null ||
     resolved?.proxyUseFdpass === true ||
