@@ -30,7 +30,7 @@ import {
 // Codex changes its serialization or normalization rules, this test fails
 // loudly instead of silently shipping bad trust entries that put hooks back
 // into the review pile.
-const REAL_APPROVED_COMMAND = '/bin/sh "/tmp/rox-case-b-mCmCe6/agent-hooks/codex-hook.sh"'
+const REAL_APPROVED_COMMAND = '/bin/sh "/tmp/orca-case-b-mCmCe6/agent-hooks/codex-hook.sh"'
 const REAL_APPROVED_HASH = 'sha256:bc013489dba495431d3790fda62ee5a7d907a7c491e29ad26238c3a5d6d2b163'
 
 let tmpDir: string

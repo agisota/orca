@@ -1847,18 +1847,18 @@ describe('createFilePathLinkProvider range bounds', () => {
   it('opens a deeply wrapped absolute path from its final short continuation row', async () => {
     setPlatform('Macintosh')
     const rows = [
-      makeBufferLine('/private/tmp/or'),
-      makeBufferLine('ca-setup-e2e.hO'),
-      makeBufferLine('W01f/workspaces'),
-      makeBufferLine('/test-wt-5/mob'),
-      makeBufferLine('ile/packages/ex'),
-      makeBufferLine('po-two-way-aud'),
-      makeBufferLine('io/android/src/'),
-      makeBufferLine('main/java/expo'),
-      makeBufferLine('/modules/twoway'),
-      makeBufferLine('audio/ExpoTwoW'),
-      makeBufferLine('ayAudioLifeCyc'),
-      makeBufferLine('leListener.kt')
+      makeBufferLine('/private/tmp/ro'),
+      makeBufferLine('x-setup-e2e.hOW'),
+      makeBufferLine('01f/workspaces/'),
+      makeBufferLine('test-wt-5/mobi'),
+      makeBufferLine('le/packages/exp'),
+      makeBufferLine('o-two-way-audi'),
+      makeBufferLine('o/android/src/m'),
+      makeBufferLine('ain/java/expo/'),
+      makeBufferLine('modules/twowaya'),
+      makeBufferLine('udio/ExpoTwoWa'),
+      makeBufferLine('yAudioLifeCycl'),
+      makeBufferLine('eListener.kt')
     ]
 
     const opened = openFilePathLinkAtBufferPosition(makeBuffer(rows), { x: 4, y: 12 }, 15, {
