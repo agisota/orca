@@ -181,7 +181,7 @@ function createSystemCommandChannel(): EventEmitter & {
   channel.stderr = new EventEmitter()
   channel.close = vi.fn()
   queueMicrotask(() => {
-    channel.emit('data', Buffer.from('ORCA-SYSTEM-SSH-OK'))
+    channel.emit('data', Buffer.from('ROX-SYSTEM-SSH-OK'))
     channel.emit('close', 0)
   })
   return channel
@@ -395,7 +395,7 @@ describe('SshConnection', () => {
 
   it('falls back to direct private key auth when agent auth fails', async () => {
     vi.stubEnv('SSH_AUTH_SOCK', '/tmp/agent.sock')
-    const tempDir = mkdtempSync(join(tmpdir(), 'orca-ssh-key-'))
+    const tempDir = mkdtempSync(join(tmpdir(), 'rox-ssh-key-'))
     const keyPath = join(tempDir, 'id_ed25519')
     writeFileSync(keyPath, 'test-key')
     connectSequence = [new Error('All configured authentication methods failed'), 'ready']
@@ -425,7 +425,7 @@ describe('SshConnection', () => {
 
   it('falls back to direct private key auth when the agent socket is unavailable', async () => {
     vi.stubEnv('SSH_AUTH_SOCK', '/tmp/stale-agent.sock')
-    const tempDir = mkdtempSync(join(tmpdir(), 'orca-ssh-key-'))
+    const tempDir = mkdtempSync(join(tmpdir(), 'rox-ssh-key-'))
     const keyPath = join(tempDir, 'id_ed25519')
     writeFileSync(keyPath, 'test-key')
     const agentError = new Error('Failed to connect to agent') as Error & { level: string }
@@ -451,7 +451,7 @@ describe('SshConnection', () => {
 
   it('falls back to direct private key auth after too many agent authentication failures', async () => {
     vi.stubEnv('SSH_AUTH_SOCK', '/tmp/agent.sock')
-    const tempDir = mkdtempSync(join(tmpdir(), 'orca-ssh-key-'))
+    const tempDir = mkdtempSync(join(tmpdir(), 'rox-ssh-key-'))
     const keyPath = join(tempDir, 'id_ed25519')
     writeFileSync(keyPath, 'test-key')
     connectSequence = [new Error('Received disconnect: Too many authentication failures'), 'ready']
@@ -500,7 +500,7 @@ describe('SshConnection', () => {
 
   it('retries password auth with the no-agent key config after direct key fallback fails', async () => {
     vi.stubEnv('SSH_AUTH_SOCK', '/tmp/agent.sock')
-    const tempDir = mkdtempSync(join(tmpdir(), 'orca-ssh-key-'))
+    const tempDir = mkdtempSync(join(tmpdir(), 'rox-ssh-key-'))
     const keyPath = join(tempDir, 'id_ed25519')
     writeFileSync(keyPath, 'test-key')
     connectSequence = [
@@ -540,7 +540,7 @@ describe('SshConnection', () => {
 
   it('does not prompt twice when post-agent private key passphrase is cancelled', async () => {
     vi.stubEnv('SSH_AUTH_SOCK', '/tmp/agent.sock')
-    const tempDir = mkdtempSync(join(tmpdir(), 'orca-ssh-key-'))
+    const tempDir = mkdtempSync(join(tmpdir(), 'rox-ssh-key-'))
     const keyPath = join(tempDir, 'id_ed25519')
     writeFileSync(keyPath, 'test-key')
     connectSequence = [
@@ -691,7 +691,7 @@ describe('SshConnection', () => {
     expect(clientInstances).toHaveLength(0)
     expect(spawnSystemSshCommandMock).toHaveBeenCalledWith(
       expect.objectContaining({ configHost: 'fdpass-host' }),
-      'echo ORCA-SYSTEM-SSH-OK',
+      'echo ROX-SYSTEM-SSH-OK',
       { wrapCommand: false }
     )
   })
@@ -709,7 +709,7 @@ describe('SshConnection', () => {
     expect(clientInstances).toHaveLength(0)
     expect(spawnSystemSshCommandMock).toHaveBeenCalledWith(
       expect.objectContaining({ proxyCommand: 'ssh -W %h:%p bastion.example.com' }),
-      'echo ORCA-SYSTEM-SSH-OK',
+      'echo ROX-SYSTEM-SSH-OK',
       { wrapCommand: false }
     )
   })
@@ -730,7 +730,7 @@ describe('SshConnection', () => {
     expect(clientInstances).toHaveLength(1)
     expect(spawnSystemSshCommandMock).toHaveBeenCalledWith(
       expect.objectContaining({ host: '192.168.0.210' }),
-      'echo ORCA-SYSTEM-SSH-OK',
+      'echo ROX-SYSTEM-SSH-OK',
       { wrapCommand: false }
     )
   })
@@ -769,22 +769,22 @@ describe('SshConnection', () => {
     const hostPlatform = getRemoteHostPlatform('win32-x64')
 
     await conn.connect()
-    await conn.uploadDirectory('/tmp/local-relay', 'C:/Users/me/.orca-remote/relay', {
+    await conn.uploadDirectory('/tmp/local-relay', 'C:/Users/me/.rox-remote/relay', {
       hostPlatform
     })
-    await conn.writeFile('C:/Users/me/.orca-remote/relay/.version', '0.1.0', {
+    await conn.writeFile('C:/Users/me/.rox-remote/relay/.version', '0.1.0', {
       hostPlatform
     })
 
     expect(uploadDirectoryViaSystemSsh).toHaveBeenCalledWith(
       expect.objectContaining({ configHost: 'fdpass-host' }),
       '/tmp/local-relay',
-      'C:/Users/me/.orca-remote/relay',
+      'C:/Users/me/.rox-remote/relay',
       expect.objectContaining({ hostPlatform })
     )
     expect(writeFileViaSystemSsh).toHaveBeenCalledWith(
       expect.objectContaining({ configHost: 'fdpass-host' }),
-      'C:/Users/me/.orca-remote/relay/.version',
+      'C:/Users/me/.rox-remote/relay/.version',
       '0.1.0',
       expect.objectContaining({ hostPlatform })
     )
@@ -849,7 +849,7 @@ describe('shouldUseSystemSshTransport', () => {
   })
 
   it('allows an environment override for e2e coverage', () => {
-    vi.stubEnv('ORCA_SSH_FORCE_SYSTEM_TRANSPORT', '1')
+    vi.stubEnv('ROX_SSH_FORCE_SYSTEM_TRANSPORT', '1')
     expect(shouldUseSystemSshTransport(createTarget(), null)).toBe(true)
   })
 })

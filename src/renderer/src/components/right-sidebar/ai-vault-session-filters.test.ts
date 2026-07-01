@@ -65,7 +65,7 @@ describe('filterAiVaultSessions', () => {
       {
         ...baseSession,
         id: 'claude:old-path',
-        cwd: '/Users/ada/workspaces/orca/bream/src'
+        cwd: '/Users/ada/workspaces/rox/bream/src'
       },
       {
         ...baseSession,
@@ -81,8 +81,8 @@ describe('filterAiVaultSessions', () => {
         scope: 'workspace',
         sort: 'updated',
         activeWorktreePaths: [
-          '/Users/ada/workspaces/orca/fix-agent-history',
-          '/Users/ada/workspaces/orca/bream'
+          '/Users/ada/workspaces/rox/fix-agent-history',
+          '/Users/ada/workspaces/rox/bream'
         ],
         hideEmptySessions: true
       }).map((session) => session.id)
@@ -259,7 +259,7 @@ describe('filterAiVaultSessions', () => {
     const projectSession = { ...baseSession, id: 'claude:project', cwd: '/repo/project' }
     const otherSession = { ...baseSession, id: 'claude:other', cwd: '/repo/other' }
     const sessionProjectById = new Map([
-      [projectSession.id, { kind: 'repo' as const, key: 'project:orca', label: 'Orca' }],
+      [projectSession.id, { kind: 'repo' as const, key: 'project:rox', label: 'Rox' }],
       [otherSession.id, { kind: 'repo' as const, key: 'project:other', label: 'Other' }]
     ])
 
@@ -270,7 +270,7 @@ describe('filterAiVaultSessions', () => {
         scope: 'project',
         sort: 'updated',
         activeWorktreePaths: [],
-        activeProjectKey: 'project:orca',
+        activeProjectKey: 'project:rox',
         sessionProjectById,
         hideEmptySessions: true
       }).map((session) => session.id)
@@ -293,9 +293,9 @@ describe('filterAiVaultSessions', () => {
 
   it('matches repo: queries against resolved project labels before folder fallback', () => {
     const sessionProjectById = new Map([
-      [baseSession.id, { kind: 'repo' as const, key: 'project:orca', label: 'Canonical Orca' }]
+      [baseSession.id, { kind: 'repo' as const, key: 'project:rox', label: 'Canonical Rox' }]
     ])
-    const projectLabelByKey = new Map([['project:orca', 'Canonical Orca']])
+    const projectLabelByKey = new Map([['project:rox', 'Canonical Rox']])
 
     expect(
       filterAiVaultSessions([baseSession], {
@@ -316,25 +316,25 @@ describe('deriveAiVaultWorkspaceScopePaths', () => {
   it('includes current and same-repo prior filesystem paths', () => {
     expect(
       deriveAiVaultWorkspaceScopePaths({
-        id: 'repo1::/Users/ada/workspaces/orca/fix-agent-history',
+        id: 'repo1::/Users/ada/workspaces/rox/fix-agent-history',
         repoId: 'repo1',
-        path: '/Users/ada/workspaces/orca/fix-agent-history',
-        priorWorktreeIds: ['repo1::/Users/ada/workspaces/orca/bream']
+        path: '/Users/ada/workspaces/rox/fix-agent-history',
+        priorWorktreeIds: ['repo1::/Users/ada/workspaces/rox/bream']
       })
-    ).toEqual(['/Users/ada/workspaces/orca/fix-agent-history', '/Users/ada/workspaces/orca/bream'])
+    ).toEqual(['/Users/ada/workspaces/rox/fix-agent-history', '/Users/ada/workspaces/rox/bream'])
   })
 
   it('strips folder-workspace instance suffixes from prior ids', () => {
     expect(
       deriveAiVaultWorkspaceScopePaths({
-        id: 'repo1::/Users/ada/folders/orca',
+        id: 'repo1::/Users/ada/folders/rox',
         repoId: 'repo1',
-        path: '/Users/ada/folders/orca',
+        path: '/Users/ada/folders/rox',
         priorWorktreeIds: [
-          'repo1::/Users/ada/folders/old-orca::workspace:123e4567-e89b-12d3-a456-426614174000'
+          'repo1::/Users/ada/folders/old-rox::workspace:123e4567-e89b-12d3-a456-426614174000'
         ]
       })
-    ).toEqual(['/Users/ada/folders/orca', '/Users/ada/folders/old-orca'])
+    ).toEqual(['/Users/ada/folders/rox', '/Users/ada/folders/old-rox'])
   })
 
   it('ignores malformed, different-repo, relative, empty, and duplicate aliases', () => {
@@ -359,30 +359,30 @@ describe('deriveAiVaultWorkspaceScopePaths', () => {
     expect(
       deriveAiVaultWorkspaceScopePaths(
         {
-          id: 'repo1::/Users/ada/workspaces/orca/fix-agent-history',
+          id: 'repo1::/Users/ada/workspaces/rox/fix-agent-history',
           repoId: 'repo1',
-          path: '/Users/ada/workspaces/orca/fix-agent-history',
+          path: '/Users/ada/workspaces/rox/fix-agent-history',
           priorWorktreeIds: [
-            'repo1::/Users/ada/workspaces/orca/bream',
-            'repo1::/Users/ada/workspaces/orca/unclaimed-old-path'
+            'repo1::/Users/ada/workspaces/rox/bream',
+            'repo1::/Users/ada/workspaces/rox/unclaimed-old-path'
           ]
         },
         [
           {
-            id: 'repo1::/Users/ada/workspaces/orca/fix-agent-history',
+            id: 'repo1::/Users/ada/workspaces/rox/fix-agent-history',
             repoId: 'repo1',
-            path: '/Users/ada/workspaces/orca/fix-agent-history'
+            path: '/Users/ada/workspaces/rox/fix-agent-history'
           },
           {
-            id: 'repo1::/Users/ada/workspaces/orca/bream',
+            id: 'repo1::/Users/ada/workspaces/rox/bream',
             repoId: 'repo1',
-            path: '/Users/ada/workspaces/orca/bream'
+            path: '/Users/ada/workspaces/rox/bream'
           }
         ]
       )
     ).toEqual([
-      '/Users/ada/workspaces/orca/fix-agent-history',
-      '/Users/ada/workspaces/orca/unclaimed-old-path'
+      '/Users/ada/workspaces/rox/fix-agent-history',
+      '/Users/ada/workspaces/rox/unclaimed-old-path'
     ])
   })
 
@@ -390,30 +390,30 @@ describe('deriveAiVaultWorkspaceScopePaths', () => {
     expect(
       deriveAiVaultWorkspaceScopePaths(
         {
-          id: 'repo1::/Users/ada/workspaces/orca/fix-agent-history',
+          id: 'repo1::/Users/ada/workspaces/rox/fix-agent-history',
           repoId: 'repo1',
-          path: '/Users/ada/workspaces/orca/fix-agent-history',
+          path: '/Users/ada/workspaces/rox/fix-agent-history',
           priorWorktreeIds: [
-            'repo1::/Users/ada/workspaces/orca/bream',
-            'repo1::/Users/ada/workspaces/orca/unclaimed-old-path'
+            'repo1::/Users/ada/workspaces/rox/bream',
+            'repo1::/Users/ada/workspaces/rox/unclaimed-old-path'
           ]
         },
         [
           {
-            id: 'repo1::/Users/ada/workspaces/orca/fix-agent-history',
+            id: 'repo1::/Users/ada/workspaces/rox/fix-agent-history',
             repoId: 'repo1',
-            path: '/Users/ada/workspaces/orca/fix-agent-history'
+            path: '/Users/ada/workspaces/rox/fix-agent-history'
           },
           {
-            id: 'repo2::/Users/ada/workspaces/orca/bream',
+            id: 'repo2::/Users/ada/workspaces/rox/bream',
             repoId: 'repo2',
-            path: '/Users/ada/workspaces/orca/bream'
+            path: '/Users/ada/workspaces/rox/bream'
           }
         ]
       )
     ).toEqual([
-      '/Users/ada/workspaces/orca/fix-agent-history',
-      '/Users/ada/workspaces/orca/unclaimed-old-path'
+      '/Users/ada/workspaces/rox/fix-agent-history',
+      '/Users/ada/workspaces/rox/unclaimed-old-path'
     ])
   })
 })
@@ -423,21 +423,21 @@ describe('deriveAiVaultScopeSessionPaths', () => {
     expect(
       deriveAiVaultScopeSessionPaths(
         {
-          id: 'repo1::/Users/ada/workspaces/orca/fix-agent-history',
+          id: 'repo1::/Users/ada/workspaces/rox/fix-agent-history',
           repoId: 'repo1',
-          path: '/Users/ada/workspaces/orca/fix-agent-history',
+          path: '/Users/ada/workspaces/rox/fix-agent-history',
           priorWorktreeIds: []
         },
         [
           {
-            id: 'repo1::/Users/ada/workspaces/orca/fix-agent-history',
+            id: 'repo1::/Users/ada/workspaces/rox/fix-agent-history',
             repoId: 'repo1',
-            path: '/Users/ada/workspaces/orca/fix-agent-history'
+            path: '/Users/ada/workspaces/rox/fix-agent-history'
           },
           {
-            id: 'repo1::/Users/ada/workspaces/orca/sibling',
+            id: 'repo1::/Users/ada/workspaces/rox/sibling',
             repoId: 'repo1',
-            path: '/Users/ada/workspaces/orca/sibling'
+            path: '/Users/ada/workspaces/rox/sibling'
           },
           {
             id: 'repo2::/Users/ada/workspaces/other/elsewhere',
@@ -446,10 +446,7 @@ describe('deriveAiVaultScopeSessionPaths', () => {
           }
         ]
       )
-    ).toEqual([
-      '/Users/ada/workspaces/orca/fix-agent-history',
-      '/Users/ada/workspaces/orca/sibling'
-    ])
+    ).toEqual(['/Users/ada/workspaces/rox/fix-agent-history', '/Users/ada/workspaces/rox/sibling'])
   })
 
   it('returns no paths without an active worktree', () => {
@@ -460,30 +457,30 @@ describe('deriveAiVaultScopeSessionPaths', () => {
     expect(
       deriveAiVaultScopeSessionPaths(
         {
-          id: 'repo1::/Users/ada/workspaces/orca/app',
+          id: 'repo1::/Users/ada/workspaces/rox/app',
           repoId: 'repo1',
-          path: '/Users/ada/workspaces/orca/app',
+          path: '/Users/ada/workspaces/rox/app',
           priorWorktreeIds: []
         },
         [
           {
-            id: 'repo1::/Users/ada/workspaces/orca/app',
+            id: 'repo1::/Users/ada/workspaces/rox/app',
             repoId: 'repo1',
-            path: '/Users/ada/workspaces/orca/app'
+            path: '/Users/ada/workspaces/rox/app'
           },
           {
-            id: 'repo2::/Users/ada/workspaces/orca/docs',
+            id: 'repo2::/Users/ada/workspaces/rox/docs',
             repoId: 'repo2',
-            path: '/Users/ada/workspaces/orca/docs'
+            path: '/Users/ada/workspaces/rox/docs'
           }
         ],
         {
-          activeProjectKey: 'project:orca',
+          activeProjectKey: 'project:rox',
           projectHostSetupProjection: {
             projects: [
               {
-                id: 'orca',
-                displayName: 'Orca',
+                id: 'rox',
+                displayName: 'Rox',
                 badgeColor: '#2563eb',
                 sourceRepoIds: ['repo1', 'repo2'],
                 createdAt: 1,
@@ -493,11 +490,11 @@ describe('deriveAiVaultScopeSessionPaths', () => {
             setups: [
               {
                 id: 'setup-1',
-                projectId: 'orca',
+                projectId: 'rox',
                 hostId: 'local',
                 repoId: 'repo1',
                 displayName: 'App',
-                path: '/Users/ada/workspaces/orca/app',
+                path: '/Users/ada/workspaces/rox/app',
                 setupState: 'ready',
                 setupMethod: 'imported-existing-folder',
                 createdAt: 1,
@@ -505,11 +502,11 @@ describe('deriveAiVaultScopeSessionPaths', () => {
               },
               {
                 id: 'setup-2',
-                projectId: 'orca',
+                projectId: 'rox',
                 hostId: 'local',
                 repoId: 'repo2',
                 displayName: 'Docs',
-                path: '/Users/ada/workspaces/orca/docs',
+                path: '/Users/ada/workspaces/rox/docs',
                 setupState: 'ready',
                 setupMethod: 'imported-existing-folder',
                 createdAt: 1,
@@ -519,32 +516,32 @@ describe('deriveAiVaultScopeSessionPaths', () => {
           }
         }
       )
-    ).toEqual(['/Users/ada/workspaces/orca/app', '/Users/ada/workspaces/orca/docs'])
+    ).toEqual(['/Users/ada/workspaces/rox/app', '/Users/ada/workspaces/rox/docs'])
   })
 
   it('keeps live worktree paths when another setup shares the repo id', () => {
     expect(
       deriveAiVaultScopeSessionPaths(
         {
-          id: 'repo1::/Users/ada/workspaces/orca/app',
+          id: 'repo1::/Users/ada/workspaces/rox/app',
           repoId: 'repo1',
-          path: '/Users/ada/workspaces/orca/app',
+          path: '/Users/ada/workspaces/rox/app',
           priorWorktreeIds: []
         },
         [
           {
-            id: 'repo2::/Users/ada/workspaces/orca/docs-worktree',
+            id: 'repo2::/Users/ada/workspaces/rox/docs-worktree',
             repoId: 'repo2',
-            path: '/Users/ada/workspaces/orca/docs-worktree'
+            path: '/Users/ada/workspaces/rox/docs-worktree'
           }
         ],
         {
-          activeProjectKey: 'project:orca',
+          activeProjectKey: 'project:rox',
           projectHostSetupProjection: {
             projects: [
               {
-                id: 'orca',
-                displayName: 'Orca',
+                id: 'rox',
+                displayName: 'Rox',
                 badgeColor: '#2563eb',
                 sourceRepoIds: ['repo1', 'repo2'],
                 createdAt: 1,
@@ -554,11 +551,11 @@ describe('deriveAiVaultScopeSessionPaths', () => {
             setups: [
               {
                 id: 'setup-1',
-                projectId: 'orca',
+                projectId: 'rox',
                 hostId: 'local',
                 repoId: 'repo2',
                 displayName: 'Docs',
-                path: '/Users/ada/workspaces/orca/docs',
+                path: '/Users/ada/workspaces/rox/docs',
                 setupState: 'ready',
                 setupMethod: 'imported-existing-folder',
                 createdAt: 1,
@@ -581,9 +578,9 @@ describe('deriveAiVaultScopeSessionPaths', () => {
         }
       )
     ).toEqual([
-      '/Users/ada/workspaces/orca/app',
-      '/Users/ada/workspaces/orca/docs-worktree',
-      '/Users/ada/workspaces/orca/docs'
+      '/Users/ada/workspaces/rox/app',
+      '/Users/ada/workspaces/rox/docs-worktree',
+      '/Users/ada/workspaces/rox/docs'
     ])
   })
 })
@@ -622,17 +619,17 @@ describe('groupAiVaultSessions', () => {
     const sessionProjectById = new Map(
       sessions.map((session) => [
         session.id,
-        { kind: 'repo' as const, key: 'project:orca', label: 'Orca' }
+        { kind: 'repo' as const, key: 'project:rox', label: 'Rox' }
       ])
     )
-    const projectLabelByKey = new Map([['project:orca', 'Canonical Orca']])
+    const projectLabelByKey = new Map([['project:rox', 'Canonical Rox']])
 
     expect(
       groupAiVaultSessions(sessions, 'project', {
         sessionProjectById,
         projectLabelByKey
       })
-    ).toEqual([{ key: 'project:orca', label: 'Canonical Orca', sessions }])
+    ).toEqual([{ key: 'project:rox', label: 'Canonical Rox', sessions }])
   })
 
   it('falls back to folder grouping when project metadata is unavailable', () => {
@@ -644,9 +641,9 @@ describe('groupAiVaultSessions', () => {
 
 describe('parseVaultQuery', () => {
   it('keeps quoted terms together', () => {
-    expect(parseVaultQuery('"resume picker" repo:orca path:src')).toEqual({
+    expect(parseVaultQuery('"resume picker" repo:rox path:src')).toEqual({
       terms: ['resume picker'],
-      repoTerms: ['orca'],
+      repoTerms: ['rox'],
       pathTerms: ['src']
     })
   })

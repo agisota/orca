@@ -3,16 +3,16 @@ import { getCloneDestinationAutoFill, getDefaultCloneParent } from './clone-defa
 
 describe('getDefaultCloneParent', () => {
   it('strips a POSIX workspaces suffix', () => {
-    expect(getDefaultCloneParent('/Users/mvanhorn/orca/workspaces')).toBe('/Users/mvanhorn/orca')
+    expect(getDefaultCloneParent('/Users/mvanhorn/rox/workspaces')).toBe('/Users/mvanhorn/rox')
   })
 
   it('strips a POSIX workspaces suffix with a trailing slash', () => {
-    expect(getDefaultCloneParent('/Users/mvanhorn/orca/workspaces/')).toBe('/Users/mvanhorn/orca')
+    expect(getDefaultCloneParent('/Users/mvanhorn/rox/workspaces/')).toBe('/Users/mvanhorn/rox')
   })
 
   it('strips a Windows workspaces suffix', () => {
-    expect(getDefaultCloneParent('C:\\Users\\mvanhorn\\orca\\workspaces')).toBe(
-      'C:\\Users\\mvanhorn\\orca'
+    expect(getDefaultCloneParent('C:\\Users\\mvanhorn\\rox\\workspaces')).toBe(
+      'C:\\Users\\mvanhorn\\rox'
     )
   })
 
@@ -37,12 +37,12 @@ describe('getDefaultCloneParent', () => {
   })
 
   it('strips repeated trailing separators before matching the suffix', () => {
-    expect(getDefaultCloneParent('D:\\orca\\workspaces\\\\')).toBe('D:\\orca')
+    expect(getDefaultCloneParent('D:\\rox\\workspaces\\\\')).toBe('D:\\rox')
   })
 
   it('does not strip a similar-looking final segment', () => {
-    expect(getDefaultCloneParent('/Users/mvanhorn/orca/project-workspaces')).toBe(
-      '/Users/mvanhorn/orca/project-workspaces'
+    expect(getDefaultCloneParent('/Users/mvanhorn/rox/project-workspaces')).toBe(
+      '/Users/mvanhorn/rox/project-workspaces'
     )
   })
 })
@@ -54,10 +54,10 @@ describe('getCloneDestinationAutoFill', () => {
         step: 'clone',
         cloneDestination: '',
         activeRuntimeEnvironmentId: null,
-        workspaceDir: '/Users/mvanhorn/orca/workspaces',
+        workspaceDir: '/Users/mvanhorn/rox/workspaces',
         cloneStepAutoFilled: false
       })
-    ).toEqual({ destination: '/Users/mvanhorn/orca' })
+    ).toEqual({ destination: '/Users/mvanhorn/rox' })
   })
 
   it('waits for a workspace directory before filling', () => {
@@ -78,7 +78,7 @@ describe('getCloneDestinationAutoFill', () => {
         step: 'clone',
         cloneDestination: '/tmp/project',
         activeRuntimeEnvironmentId: null,
-        workspaceDir: '/Users/mvanhorn/orca/workspaces',
+        workspaceDir: '/Users/mvanhorn/rox/workspaces',
         cloneStepAutoFilled: false
       })
     ).toBeNull()
@@ -87,7 +87,7 @@ describe('getCloneDestinationAutoFill', () => {
         step: 'clone',
         cloneDestination: '',
         activeRuntimeEnvironmentId: null,
-        workspaceDir: '/Users/mvanhorn/orca/workspaces',
+        workspaceDir: '/Users/mvanhorn/rox/workspaces',
         cloneStepAutoFilled: true
       })
     ).toBeNull()
@@ -99,7 +99,7 @@ describe('getCloneDestinationAutoFill', () => {
         step: 'clone',
         cloneDestination: '',
         activeRuntimeEnvironmentId: 'env-local-linux',
-        workspaceDir: '/Users/mvanhorn/orca/workspaces',
+        workspaceDir: '/Users/mvanhorn/rox/workspaces',
         cloneStepAutoFilled: false
       })
     ).toBeNull()
@@ -112,7 +112,7 @@ describe('getCloneDestinationAutoFill', () => {
         cloneDestination: '',
         activeRuntimeEnvironmentId: null,
         sshTargetId: 'openclaw-2',
-        workspaceDir: '/Users/mvanhorn/orca/workspaces',
+        workspaceDir: '/Users/mvanhorn/rox/workspaces',
         cloneStepAutoFilled: false
       })
     ).toBeNull()

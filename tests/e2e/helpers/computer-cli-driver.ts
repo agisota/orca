@@ -5,27 +5,27 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
-const RUNTIME_METADATA_FILE = 'orca-runtime.json'
-let orcaDevUserDataPath: string | null = null
-let orcaServeProcess: ChildProcess | null = null
-let orcaServeStdout = ''
-let orcaServeStderr = ''
+const RUNTIME_METADATA_FILE = 'rox-runtime.json'
+let roxDevUserDataPath: string | null = null
+let roxServeProcess: ChildProcess | null = null
+let roxServeStdout = ''
+let roxServeStderr = ''
 
 export type CliResult = {
   stdout: string
   stderr: string
 }
 
-type RunOrcaCliOptions = {
+type RunRoxCliOptions = {
   retryMissingRuntimeMetadata?: boolean
 }
 
-export async function runOrcaCli(
+export async function runRoxCli(
   args: string[],
-  options: RunOrcaCliOptions = {}
+  options: RunRoxCliOptions = {}
 ): Promise<CliResult> {
   try {
-    return await runOrcaCliOnce(args)
+    return await runRoxCliOnce(args)
   } catch (error) {
     if (
       options.retryMissingRuntimeMetadata !== false &&
@@ -33,20 +33,20 @@ export async function runOrcaCli(
     ) {
       // Why: Windows CI can let the dev runtime exit while launching the
       // fixture app; reopen once so the desktop action gets a live runtime.
-      await ensureOrcaRuntimeLaunched()
-      return await runOrcaCliOnce(args)
+      await ensureRoxRuntimeLaunched()
+      return await runRoxCliOnce(args)
     }
     throw error
   }
 }
 
-async function runOrcaCliOnce(args: string[]): Promise<CliResult> {
-  const devCli = join(process.cwd(), 'config/scripts/orca-dev.mjs')
-  const command = process.env.ORCA_COMPUTER_CLI ?? process.execPath
-  const cliArgs = process.env.ORCA_COMPUTER_CLI ? args : [devCli, ...args]
+async function runRoxCliOnce(args: string[]): Promise<CliResult> {
+  const devCli = join(process.cwd(), 'config/scripts/rox-dev.mjs')
+  const command = process.env.ROX_COMPUTER_CLI ?? process.execPath
+  const cliArgs = process.env.ROX_COMPUTER_CLI ? args : [devCli, ...args]
   const env = { ...process.env }
-  if (!process.env.ORCA_COMPUTER_CLI && !env.ORCA_DEV_USER_DATA_PATH) {
-    env.ORCA_DEV_USER_DATA_PATH = await getComputerE2eOrcaDevUserDataPath()
+  if (!process.env.ROX_COMPUTER_CLI && !env.ROX_DEV_USER_DATA_PATH) {
+    env.ROX_DEV_USER_DATA_PATH = await getComputerE2eRoxDevUserDataPath()
   }
   try {
     const result = await execFileAsync(command, cliArgs, {
@@ -63,21 +63,21 @@ async function runOrcaCliOnce(args: string[]): Promise<CliResult> {
   }
 }
 
-export async function ensureOrcaRuntimeLaunched(): Promise<void> {
-  if (!process.env.ORCA_COMPUTER_CLI && process.platform === 'win32') {
-    await ensureOrcaRuntimeServed()
+export async function ensureRoxRuntimeLaunched(): Promise<void> {
+  if (!process.env.ROX_COMPUTER_CLI && process.platform === 'win32') {
+    await ensureRoxRuntimeServed()
     return
   }
-  await runOrcaCli(['open', '--json'], { retryMissingRuntimeMetadata: false })
-  await waitForOrcaRuntimeReady()
+  await runRoxCli(['open', '--json'], { retryMissingRuntimeMetadata: false })
+  await waitForRoxRuntimeReady()
 }
 
-export async function stopOrcaRuntime(): Promise<void> {
-  const processToStop = orcaServeProcess
+export async function stopRoxRuntime(): Promise<void> {
+  const processToStop = roxServeProcess
   if (!processToStop?.pid) {
     return
   }
-  orcaServeProcess = null
+  roxServeProcess = null
   if (process.platform === 'win32') {
     try {
       await execFileAsync('taskkill.exe', ['/PID', String(processToStop.pid), '/T', '/F'])
@@ -93,17 +93,17 @@ export function parseJsonOutput<T>(stdout: string): T {
   return JSON.parse(stdout) as T
 }
 
-async function getComputerE2eOrcaDevUserDataPath(): Promise<string> {
-  if (!orcaDevUserDataPath) {
-    // Why: the shared orca-dev profile can keep an older runtime alive across
+async function getComputerE2eRoxDevUserDataPath(): Promise<string> {
+  if (!roxDevUserDataPath) {
+    // Why: the shared rox-dev profile can keep an older runtime alive across
     // local test runs, making computer-use E2E exercise stale provider code.
-    orcaDevUserDataPath = await mkdtemp(join(tmpdir(), 'orca-computer-runtime-'))
+    roxDevUserDataPath = await mkdtemp(join(tmpdir(), 'rox-computer-runtime-'))
   }
-  return orcaDevUserDataPath
+  return roxDevUserDataPath
 }
 
-async function waitForOrcaRuntimeReady(): Promise<void> {
-  const userDataPath = await getComputerE2eOrcaDevUserDataPath()
+async function waitForRoxRuntimeReady(): Promise<void> {
+  const userDataPath = await getComputerE2eRoxDevUserDataPath()
   const metadataPath = join(userDataPath, RUNTIME_METADATA_FILE)
   const deadline = Date.now() + 15000
   let lastError: unknown = null
@@ -113,7 +113,7 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
       await access(metadataPath)
       const status = parseJsonOutput<{
         result: { runtime: { reachable: boolean } }
-      }>((await runOrcaCli(['status', '--json'], { retryMissingRuntimeMetadata: false })).stdout)
+      }>((await runRoxCli(['status', '--json'], { retryMissingRuntimeMetadata: false })).stdout)
       if (status.result.runtime.reachable) {
         return
       }
@@ -125,45 +125,45 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
 
   const detail = [
     lastError instanceof Error ? `Last error: ${lastError.message}` : null,
-    orcaServeStdout.trim() ? `serve stdout: ${orcaServeStdout.trim()}` : null,
-    orcaServeStderr.trim() ? `serve stderr: ${orcaServeStderr.trim()}` : null
+    roxServeStdout.trim() ? `serve stdout: ${roxServeStdout.trim()}` : null,
+    roxServeStderr.trim() ? `serve stderr: ${roxServeStderr.trim()}` : null
   ]
     .filter(Boolean)
     .join(' ')
-  throw new Error(`Orca runtime metadata was not ready at ${metadataPath}.${detail}`)
+  throw new Error(`Rox runtime metadata was not ready at ${metadataPath}.${detail}`)
 }
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-async function ensureOrcaRuntimeServed(): Promise<void> {
-  if (!orcaServeProcess || orcaServeProcess.exitCode !== null) {
-    const devCli = join(process.cwd(), 'config/scripts/orca-dev.mjs')
+async function ensureRoxRuntimeServed(): Promise<void> {
+  if (!roxServeProcess || roxServeProcess.exitCode !== null) {
+    const devCli = join(process.cwd(), 'config/scripts/rox-dev.mjs')
     const env = {
       ...process.env,
-      ORCA_DEV_USER_DATA_PATH: await getComputerE2eOrcaDevUserDataPath()
+      ROX_DEV_USER_DATA_PATH: await getComputerE2eRoxDevUserDataPath()
     }
-    orcaServeStdout = ''
-    orcaServeStderr = ''
-    orcaServeProcess = spawn(process.execPath, [devCli, 'serve', '--no-pairing', '--json'], {
+    roxServeStdout = ''
+    roxServeStderr = ''
+    roxServeProcess = spawn(process.execPath, [devCli, 'serve', '--no-pairing', '--json'], {
       env,
       windowsHide: true
     })
-    orcaServeProcess.stdout?.on('data', (chunk) => {
-      orcaServeStdout += String(chunk)
+    roxServeProcess.stdout?.on('data', (chunk) => {
+      roxServeStdout += String(chunk)
     })
-    orcaServeProcess.stderr?.on('data', (chunk) => {
-      orcaServeStderr += String(chunk)
+    roxServeProcess.stderr?.on('data', (chunk) => {
+      roxServeStderr += String(chunk)
     })
-    orcaServeProcess.once('exit', () => {
-      orcaServeProcess = null
+    roxServeProcess.once('exit', () => {
+      roxServeProcess = null
     })
     process.once('exit', () => {
-      orcaServeProcess?.kill()
+      roxServeProcess?.kill()
     })
   }
-  await waitForOrcaRuntimeReady()
+  await waitForRoxRuntimeReady()
 }
 
 function isMissingRuntimeMetadataError(args: string[], error: unknown): boolean {
@@ -176,6 +176,6 @@ function isMissingRuntimeMetadataError(args: string[], error: unknown): boolean 
   const message = String((error as { message?: unknown }).message)
   return (
     message.includes('"code": "runtime_unavailable"') &&
-    message.includes('Could not read Orca runtime metadata')
+    message.includes('Could not read Rox runtime metadata')
   )
 }

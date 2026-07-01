@@ -1,5 +1,5 @@
 import type { Locator } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/rox-app'
 import { openChecks } from './helpers/source-control-ai-generation'
 import { seedPRCommentsSidebarFixture } from './helpers/pr-comments-sidebar-fixture'
 import { waitForActiveWorktree, waitForSessionReady } from './helpers/store'
@@ -43,28 +43,28 @@ async function expectOpenTextNotShiftedLeft(
 }
 
 test.describe('PR comments sidebar cards view', () => {
-  test.beforeEach(async ({ orcaPage }) => {
-    await waitForSessionReady(orcaPage)
-    await waitForActiveWorktree(orcaPage)
+  test.beforeEach(async ({ roxPage }) => {
+    await waitForSessionReady(roxPage)
+    await waitForActiveWorktree(roxPage)
   })
 
-  test('groups open, conversation, and resolved comments in cards layout', async ({ orcaPage }) => {
-    const { worktreeId } = await seedPRCommentsSidebarFixture(orcaPage)
-    await openChecks(orcaPage, worktreeId)
+  test('groups open, conversation, and resolved comments in cards layout', async ({ roxPage }) => {
+    const { worktreeId } = await seedPRCommentsSidebarFixture(roxPage)
+    await openChecks(roxPage, worktreeId)
 
-    const commentsSection = orcaPage.getByText('Comments', { exact: true })
+    const commentsSection = roxPage.getByText('Comments', { exact: true })
     await expect(commentsSection).toBeVisible({ timeout: 10_000 })
 
-    await expect(orcaPage.getByText('Needs review · 1')).toBeVisible()
-    await expect(orcaPage.getByText('Please update this handler before merge.')).toBeVisible()
-    await expect(orcaPage.getByText('alice')).toBeVisible()
-    await expect(orcaPage.getByText('Open', { exact: true })).toBeVisible()
-    await expect(orcaPage.getByText('LGTM on the overall approach.')).toBeVisible()
+    await expect(roxPage.getByText('Needs review · 1')).toBeVisible()
+    await expect(roxPage.getByText('Please update this handler before merge.')).toBeVisible()
+    await expect(roxPage.getByText('alice')).toBeVisible()
+    await expect(roxPage.getByText('Open', { exact: true })).toBeVisible()
+    await expect(roxPage.getByText('LGTM on the overall approach.')).toBeVisible()
 
-    const openThreadCard = orcaPage.getByTestId('pr-comment-group').filter({
+    const openThreadCard = roxPage.getByTestId('pr-comment-group').filter({
       hasText: 'Please update this handler before merge.'
     })
-    const conversationCard = orcaPage.getByTestId('pr-comment-group').filter({
+    const conversationCard = roxPage.getByTestId('pr-comment-group').filter({
       hasText: 'LGTM on the overall approach.'
     })
     await expect(openThreadCard).toBeVisible()
@@ -78,38 +78,38 @@ test.describe('PR comments sidebar cards view', () => {
     )
     await expectOpenTextNotShiftedLeft(openThreadCard, conversationCard, 'alice', 'bob')
 
-    const resolvedTrigger = orcaPage.getByRole('button', { name: 'Resolved · 1' })
+    const resolvedTrigger = roxPage.getByRole('button', { name: 'Resolved · 1' })
     await expect(resolvedTrigger).toBeVisible()
-    await expect(orcaPage.getByText('Already fixed upstream.')).toBeHidden()
+    await expect(roxPage.getByText('Already fixed upstream.')).toBeHidden()
 
     await resolvedTrigger.click()
-    await expect(orcaPage.getByText('Already fixed upstream.')).toBeVisible()
-    await expect(orcaPage.getByText('Resolved', { exact: true })).toBeVisible()
+    await expect(roxPage.getByText('Already fixed upstream.')).toBeVisible()
+    await expect(roxPage.getByText('Resolved', { exact: true })).toBeVisible()
     await expect(
-      orcaPage
+      roxPage
         .getByTestId('pr-comment-group')
         .filter({ hasText: 'Already fixed upstream.' })
         .getByRole('button', { name: 'Unresolve', exact: true })
     ).toBeVisible()
 
-    await expect(orcaPage.getByRole('button', { name: /^Add$/ })).toHaveCount(0)
+    await expect(roxPage.getByRole('button', { name: /^Add$/ })).toHaveCount(0)
   })
 
-  test('can switch from grouped to chronological timeline order', async ({ orcaPage }) => {
-    const { worktreeId } = await seedPRCommentsSidebarFixture(orcaPage)
-    await openChecks(orcaPage, worktreeId)
+  test('can switch from grouped to chronological timeline order', async ({ roxPage }) => {
+    const { worktreeId } = await seedPRCommentsSidebarFixture(roxPage)
+    await openChecks(roxPage, worktreeId)
 
-    await expect(orcaPage.getByText('Needs review · 1')).toBeVisible({ timeout: 10_000 })
-    await orcaPage.getByRole('button', { name: 'Comment display options' }).click()
-    await orcaPage.getByRole('menuitemradio', { name: 'Timeline' }).click()
+    await expect(roxPage.getByText('Needs review · 1')).toBeVisible({ timeout: 10_000 })
+    await roxPage.getByRole('button', { name: 'Comment display options' }).click()
+    await roxPage.getByRole('menuitemradio', { name: 'Timeline' }).click()
 
-    await expect(orcaPage.getByText('Needs review · 1')).toHaveCount(0)
-    await expect(orcaPage.getByText('Already fixed upstream.')).toBeVisible()
+    await expect(roxPage.getByText('Needs review · 1')).toHaveCount(0)
+    await expect(roxPage.getByText('Already fixed upstream.')).toBeVisible()
 
     const comments = [
-      orcaPage.getByText('Already fixed upstream.'),
-      orcaPage.getByText('Please update this handler before merge.'),
-      orcaPage.getByText('LGTM on the overall approach.')
+      roxPage.getByText('Already fixed upstream.'),
+      roxPage.getByText('Please update this handler before merge.'),
+      roxPage.getByText('LGTM on the overall approach.')
     ]
     const positions = await Promise.all(
       comments.map(async (comment) => {
@@ -126,14 +126,14 @@ test.describe('PR comments sidebar cards view', () => {
   })
 
   test('queues an open thread for the agent from the visible row action and menu fallback', async ({
-    orcaPage
+    roxPage
   }) => {
-    const { worktreeId } = await seedPRCommentsSidebarFixture(orcaPage)
-    await openChecks(orcaPage, worktreeId)
+    const { worktreeId } = await seedPRCommentsSidebarFixture(roxPage)
+    await openChecks(roxPage, worktreeId)
 
-    await expect(orcaPage.getByText('Needs review · 1')).toBeVisible({ timeout: 10_000 })
+    await expect(roxPage.getByText('Needs review · 1')).toBeVisible({ timeout: 10_000 })
 
-    const openThreadCard = orcaPage.getByTestId('pr-comment-group').filter({
+    const openThreadCard = roxPage.getByTestId('pr-comment-group').filter({
       hasText: 'Please update this handler before merge.'
     })
     await openThreadCard.hover()
@@ -142,34 +142,32 @@ test.describe('PR comments sidebar cards view', () => {
     await visibleQueueButton.click()
     await expect(visibleQueueButton).toBeHidden()
     await expect(
-      orcaPage.getByRole('button', { name: 'Send 1 queued comments to AI' })
+      roxPage.getByRole('button', { name: 'Send 1 queued comments to AI' })
     ).toBeVisible()
-    await expect(orcaPage.getByText('Queued', { exact: true })).toBeVisible()
+    await expect(roxPage.getByText('Queued', { exact: true })).toBeVisible()
 
-    await orcaPage.getByRole('button', { name: 'Clear queued comments' }).click()
-    await expect(
-      orcaPage.getByRole('button', { name: 'Send 1 queued comments to AI' })
-    ).toBeHidden()
+    await roxPage.getByRole('button', { name: 'Clear queued comments' }).click()
+    await expect(roxPage.getByRole('button', { name: 'Send 1 queued comments to AI' })).toBeHidden()
     await openThreadCard.hover()
     await expect(visibleQueueButton).toBeVisible()
 
     const actionsMenu = openThreadCard.getByRole('button', { name: 'More comment actions' })
     await actionsMenu.evaluate((element) => (element as HTMLElement).focus())
     await actionsMenu.press('Enter')
-    const queueMenuItem = orcaPage.getByRole('menuitem', { name: 'Queue for agent' })
+    const queueMenuItem = roxPage.getByRole('menuitem', { name: 'Queue for agent' })
     await queueMenuItem.click({ force: true })
     await expect(queueMenuItem).toBeHidden()
 
     await expect(
-      orcaPage.getByRole('button', { name: 'Send 1 queued comments to AI' })
+      roxPage.getByRole('button', { name: 'Send 1 queued comments to AI' })
     ).toBeVisible()
-    await expect(orcaPage.getByText('Queued', { exact: true })).toBeVisible()
+    await expect(roxPage.getByText('Queued', { exact: true })).toBeVisible()
 
-    const queuedCard = orcaPage.getByTestId('pr-comment-group').filter({
+    const queuedCard = roxPage.getByTestId('pr-comment-group').filter({
       hasText: 'Please update this handler before merge.'
     })
     const queuedCardBox = await queuedCard.boundingBox()
-    const checkboxBox = await orcaPage
+    const checkboxBox = await roxPage
       .getByRole('checkbox', { name: 'Select comment' })
       .first()
       .boundingBox()
@@ -179,15 +177,15 @@ test.describe('PR comments sidebar cards view', () => {
     expect(checkboxBox.x - queuedCardBox.x).toBeGreaterThanOrEqual(8)
   })
 
-  test('keeps open card content aligned while the row menu is open', async ({ orcaPage }) => {
-    const { worktreeId } = await seedPRCommentsSidebarFixture(orcaPage)
-    await openChecks(orcaPage, worktreeId)
+  test('keeps open card content aligned while the row menu is open', async ({ roxPage }) => {
+    const { worktreeId } = await seedPRCommentsSidebarFixture(roxPage)
+    await openChecks(roxPage, worktreeId)
 
-    await expect(orcaPage.getByText('Needs review · 1')).toBeVisible({ timeout: 10_000 })
-    const openThreadCard = orcaPage.getByTestId('pr-comment-group').filter({
+    await expect(roxPage.getByText('Needs review · 1')).toBeVisible({ timeout: 10_000 })
+    const openThreadCard = roxPage.getByTestId('pr-comment-group').filter({
       hasText: 'Please update this handler before merge.'
     })
-    const conversationCard = orcaPage.getByTestId('pr-comment-group').filter({
+    const conversationCard = roxPage.getByTestId('pr-comment-group').filter({
       hasText: 'LGTM on the overall approach.'
     })
 
@@ -195,7 +193,7 @@ test.describe('PR comments sidebar cards view', () => {
     const actionsMenu = openThreadCard.getByRole('button', { name: 'More comment actions' })
     await actionsMenu.evaluate((element) => (element as HTMLElement).focus())
     await actionsMenu.press('Enter')
-    await expect(orcaPage.getByRole('menuitem', { name: 'Queue for agent' })).toBeVisible()
+    await expect(roxPage.getByRole('menuitem', { name: 'Queue for agent' })).toBeVisible()
 
     await expectOpenTextNotShiftedLeft(
       openThreadCard,

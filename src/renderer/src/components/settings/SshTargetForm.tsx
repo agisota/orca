@@ -156,7 +156,7 @@ export function SshTargetForm({
             <p className="text-[11px] text-muted-foreground">
               {translate(
                 'auto.components.settings.SshTargetForm.137e88ce8d',
-                'Remote terminals keep running after Orca disconnects from this host.'
+                'Remote terminals keep running after Rox disconnects from this host.'
               )}
             </p>
           </div>

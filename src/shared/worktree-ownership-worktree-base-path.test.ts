@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GlobalSettings, Repo, Worktree } from './types'
-import { buildKnownOrcaWorkspaceLayouts, classifyWorktreeOwnership } from './worktree-ownership'
+import { buildKnownRoxWorkspaceLayouts, classifyWorktreeOwnership } from './worktree-ownership'
 
 function makeRepo(overrides: Partial<Repo> = {}): Repo {
   return {
@@ -33,11 +33,11 @@ describe('repo-specific worktree ownership layouts', () => {
     const repoA = makeRepo({ path: '/projects/a/repo', worktreeBasePath: '../worktrees' })
     const repoB = makeRepo({ path: '/projects/b/repo', worktreeBasePath: '../worktrees' })
 
-    expect(buildKnownOrcaWorkspaceLayouts(settings, repoA)[0]).toEqual({
+    expect(buildKnownRoxWorkspaceLayouts(settings, repoA)[0]).toEqual({
       path: '/projects/a/worktrees',
       nestWorkspaces: true
     })
-    expect(buildKnownOrcaWorkspaceLayouts(settings, repoB)[0]).toEqual({
+    expect(buildKnownRoxWorkspaceLayouts(settings, repoB)[0]).toEqual({
       path: '/projects/b/worktrees',
       nestWorkspaces: true
     })
@@ -46,15 +46,15 @@ describe('repo-specific worktree ownership layouts', () => {
         repo: repoA,
         settings,
         worktree: makeWorktree('/projects/a/worktrees/repo/feature'),
-        knownOrcaLayouts: buildKnownOrcaWorkspaceLayouts(settings, repoA)
+        knownRoxLayouts: buildKnownRoxWorkspaceLayouts(settings, repoA)
       })
-    ).toBe('orca-managed')
+    ).toBe('rox-managed')
     expect(
       classifyWorktreeOwnership({
         repo: repoB,
         settings,
         worktree: makeWorktree('/projects/a/worktrees/repo/feature'),
-        knownOrcaLayouts: buildKnownOrcaWorkspaceLayouts(settings, repoB)
+        knownRoxLayouts: buildKnownRoxWorkspaceLayouts(settings, repoB)
       })
     ).toBe('external')
   })
@@ -71,9 +71,9 @@ describe('repo-specific worktree ownership layouts', () => {
         repo,
         settings,
         worktree: makeWorktree('C:\\projects\\App\\worktrees\\repo\\Feature'),
-        knownOrcaLayouts: buildKnownOrcaWorkspaceLayouts(settings, repo)
+        knownRoxLayouts: buildKnownRoxWorkspaceLayouts(settings, repo)
       })
-    ).toBe('orca-managed')
+    ).toBe('rox-managed')
   })
 
   it('includes relative global layouts for SSH repos without applying absolute desktop paths', () => {
@@ -81,12 +81,12 @@ describe('repo-specific worktree ownership layouts', () => {
     const relativeSettings = makeSettings({ workspaceDir: '../worktrees' })
     const absoluteSettings = makeSettings({ workspaceDir: '/local/worktrees' })
 
-    expect(buildKnownOrcaWorkspaceLayouts(relativeSettings, repo)[0]).toEqual({
+    expect(buildKnownRoxWorkspaceLayouts(relativeSettings, repo)[0]).toEqual({
       path: '/remote/worktrees',
       nestWorkspaces: true
     })
     expect(
-      buildKnownOrcaWorkspaceLayouts(absoluteSettings, repo).some(
+      buildKnownRoxWorkspaceLayouts(absoluteSettings, repo).some(
         (layout) => layout.path === '/local/worktrees'
       )
     ).toBe(false)

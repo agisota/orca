@@ -617,7 +617,7 @@ function FileExplorerFiles(): React.JSX.Element {
     <>
       <div
         ref={setExplorerShellRef}
-        data-orca-explorer-shell
+        data-rox-explorer-shell
         data-selected-folder-relative-path={
           selectedNode?.isDirectory ? selectedNode.relativePath : undefined
         }

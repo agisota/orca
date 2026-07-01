@@ -13,7 +13,7 @@ describe('mobile-file-preview-route', () => {
       worktreeId: 'wt-1',
       relativePath,
       name: 'note.md',
-      worktreeName: 'Orca'
+      worktreeName: 'Rox'
     })
 
     expect(route).toEqual({
@@ -23,7 +23,7 @@ describe('mobile-file-preview-route', () => {
         worktreeId: 'wt-1',
         relativePath,
         name: 'note.md',
-        worktreeName: 'Orca'
+        worktreeName: 'Rox'
       }
     })
   })

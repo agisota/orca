@@ -48,7 +48,7 @@ const parseStrictInt = (v: string): number | null => {
 
 type FieldParser = (value: string, rawValue: string | string[]) => FieldResult
 
-export function mapGhosttyToOrca(
+export function mapGhosttyToRox(
   parsed: Record<string, string | string[]>,
   isMacOS = process.platform === 'darwin'
 ): {
@@ -255,7 +255,7 @@ export function mapGhosttyToOrca(
     },
 
     'focus-follows-mouse': (v) => {
-      // Why: Ghostty's focus-follows-mouse is semantically identical to Orca's
+      // Why: Ghostty's focus-follows-mouse is semantically identical to Rox's
       // terminalFocusFollowsMouse — both control pointer-hover focus transfer.
       if (v !== 'true' && v !== 'false') {
         return null
@@ -300,7 +300,7 @@ export function mapGhosttyToOrca(
       continue
     }
 
-    // Why: Orca's windowBackgroundBlur is a boolean; the numeric radius is lost.
+    // Why: Rox's windowBackgroundBlur is a boolean; the numeric radius is lost.
     // Only note the drop when blur is actually being turned on — a `0` cleanly
     // maps to `false` and there is no radius to lose.
     if (

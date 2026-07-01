@@ -1,6 +1,6 @@
 import type { ElectronApplication, Page } from '@stablyai/playwright-test'
 import { PNG } from 'pngjs'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/rox-app'
 import { ensureTerminalVisible, waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import {
   splitActiveTerminalPane,
@@ -283,22 +283,22 @@ async function dispatchDocumentVisibilityCycle(page: Page): Promise<void> {
 test.describe('terminal document visibility WebGL recovery @headful', () => {
   test('clears the WebGL atlas and keeps terminal text painted after document visibility resumes', async ({
     electronApp,
-    orcaPage
+    roxPage
   }, testInfo) => {
-    await waitForSessionReady(orcaPage)
-    await waitForActiveWorktree(orcaPage)
-    await ensureTerminalVisible(orcaPage)
-    await waitForActiveTerminalManager(orcaPage, 30_000)
-    await splitActiveTerminalPane(orcaPage, 'vertical')
-    await waitForPaneCount(orcaPage, 2)
+    await waitForSessionReady(roxPage)
+    await waitForActiveWorktree(roxPage)
+    await ensureTerminalVisible(roxPage)
+    await waitForActiveTerminalManager(roxPage, 30_000)
+    await splitActiveTerminalPane(roxPage, 'vertical')
+    await waitForPaneCount(roxPage, 2)
 
-    const webglActive = await forceWebgl(orcaPage)
+    const webglActive = await forceWebgl(roxPage)
     test.skip(!webglActive, 'WebGL was not active in this headful environment')
 
-    await writeStableTerminalContent(orcaPage)
-    expect(await patchAtlasCounter(orcaPage)).toBe(true)
-    expect(await countPatchedWebglAddons(orcaPage)).toBeGreaterThanOrEqual(2)
-    const baseline = await terminalScreenshots(orcaPage)
+    await writeStableTerminalContent(roxPage)
+    expect(await patchAtlasCounter(roxPage)).toBe(true)
+    expect(await countPatchedWebglAddons(roxPage)).toBeGreaterThanOrEqual(2)
+    const baseline = await terminalScreenshots(roxPage)
     expect(baseline.length).toBeGreaterThanOrEqual(2)
     const baselineInkPixels = baseline.map(countTerminalInkPixels)
     for (const inkPixels of baselineInkPixels) {
@@ -309,35 +309,35 @@ test.describe('terminal document visibility WebGL recovery @headful', () => {
       // Why: this is the app-level background/foreground path where the
       // TerminalPane stays mounted and visible, so React pane visibility does
       // not run its normal resume recovery.
-      await resetAtlasResetCount(orcaPage)
+      await resetAtlasResetCount(roxPage)
       const browserWindowVisibilityWorked = await tryBrowserWindowVisibilityCycle(
         electronApp,
-        orcaPage
+        roxPage
       )
       console.log(
         `[visibility-webgl] browserWindowVisibilityWorked=${browserWindowVisibilityWorked}`
       )
       if (browserWindowVisibilityWorked) {
         await expect
-          .poll(() => readAtlasResetCount(orcaPage), {
+          .poll(() => readAtlasResetCount(roxPage), {
             timeout: 2_000,
             message: 'BrowserWindow visibility resume did not clear the WebGL atlas'
           })
           .toBeGreaterThan(0)
       } else {
-        await resetAtlasResetCount(orcaPage)
-        await dispatchDocumentVisibilityCycle(orcaPage)
+        await resetAtlasResetCount(roxPage)
+        await dispatchDocumentVisibilityCycle(roxPage)
         await expect
-          .poll(() => readAtlasResetCount(orcaPage), {
+          .poll(() => readAtlasResetCount(roxPage), {
             timeout: 2_000,
             message: 'document visibility resume did not clear the WebGL atlas'
           })
           .toBeGreaterThan(0)
       }
 
-      await waitForTerminalPaint(orcaPage)
+      await waitForTerminalPaint(roxPage)
 
-      const afterResume = await terminalScreenshots(orcaPage)
+      const afterResume = await terminalScreenshots(roxPage)
       for (const [index, baselineShot] of baseline.entries()) {
         await testInfo.attach(`visibility-webgl-baseline-${index}`, {
           body: baselineShot,

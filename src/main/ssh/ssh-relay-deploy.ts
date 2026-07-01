@@ -96,7 +96,7 @@ function execHostCommand(
  * 2. Check if correct relay version is already deployed
  * 3. If not, SCP the relay package
  * 4. Launch relay via exec channel
- * 5. Wait for ORCA-RELAY sentinel on stdout
+ * 5. Wait for ROX-RELAY sentinel on stdout
  * 6. Return the transport (relay's stdin/stdout) for multiplexer use
  */
 export async function deployAndLaunchRelay(
@@ -133,7 +133,7 @@ async function deployAndLaunchRelayInner(
   const hostPlatform = await detectRemoteHostPlatform(conn)
   if (!hostPlatform) {
     throw new Error(
-      'Unsupported remote platform. Orca relay supports: linux-x64, linux-arm64, darwin-x64, darwin-arm64, win32-x64, win32-arm64.'
+      'Unsupported remote platform. Rox relay supports: linux-x64, linux-arm64, darwin-x64, darwin-arm64, win32-x64, win32-arm64.'
     )
   }
   const platform = hostPlatform.relayPlatform
@@ -143,7 +143,7 @@ async function deployAndLaunchRelayInner(
   if (!localRelayDir) {
     throw new Error(
       `Relay package for ${platform} not found locally. ` +
-        `This may be a packaging issue — try reinstalling Orca.`
+        `This may be a packaging issue — try reinstalling Rox.`
     )
   }
   // Why: read the content-hashed full version from the local build's .version
@@ -251,7 +251,7 @@ async function uploadRelay(
   if (!localRelayDir || !existsSync(localRelayDir)) {
     throw new Error(
       `Relay package for ${platform} not found. Searched: ${getLocalRelayCandidates(platform).join(', ')}. ` +
-        `This may be a packaging issue — try reinstalling Orca.`
+        `This may be a packaging issue — try reinstalling Rox.`
     )
   }
 
@@ -344,16 +344,16 @@ async function hasRequiredNativeDeps(
           hostPlatform,
           nodePath,
           remoteDir,
-          `try { & ${powerShellLiteral(nodePath)} -e ${powerShellNativeArg('require.resolve("node-pty"); require.resolve("@parcel/watcher"); console.log("ORCA-NATIVE-DEPS-OK")')} } catch { 'MISSING' }`
+          `try { & ${powerShellLiteral(nodePath)} -e ${powerShellNativeArg('require.resolve("node-pty"); require.resolve("@parcel/watcher"); console.log("ROX-NATIVE-DEPS-OK")')} } catch { 'MISSING' }`
         )
       : commandWithNodePath(
           hostPlatform,
           nodePath,
           remoteDir,
-          `(${escapedNode} -e 'require.resolve("node-pty"); require.resolve("@parcel/watcher"); console.log("ORCA-NATIVE-DEPS-OK")' 2>/dev/null || echo MISSING)`
+          `(${escapedNode} -e 'require.resolve("node-pty"); require.resolve("@parcel/watcher"); console.log("ROX-NATIVE-DEPS-OK")' 2>/dev/null || echo MISSING)`
         )
     const probe = await execHostCommand(conn, hostPlatform, command)
-    return probe.includes('ORCA-NATIVE-DEPS-OK')
+    return probe.includes('ROX-NATIVE-DEPS-OK')
   } catch {
     return false
   }
@@ -413,7 +413,7 @@ async function installNativeDeps(
   // package.json. type:commonjs pins module resolution against Node default
   // flips or a remote ~/.npmrc setting type=module.
   const pkgJson = `${JSON.stringify({
-    name: 'orca-relay',
+    name: 'rox-relay',
     version: '1.0.0',
     private: true,
     type: 'commonjs',
@@ -485,7 +485,7 @@ async function installNativeDeps(
   // [NPTY-MISSING] breadcrumb. MISSING is non-fatal by design — see
   // docs/ssh-relay-versioned-install-dirs.md (relay still serves
   // fs/git/preflight; only pty.spawn fails at runtime).
-  const PROBE_OK = 'ORCA-NPTY-PROBE-OK'
+  const PROBE_OK = 'ROX-NPTY-PROBE-OK'
   const stderrFile = joinRemotePath(hostPlatform, remoteDir, '.npty-probe.stderr')
   const escapedStderr = shellEscape(stderrFile)
   const probeCommand = isWindowsRemoteHost(hostPlatform)
@@ -530,8 +530,8 @@ function getLocalRelayPath(platform: RelayPlatform): string | null {
 
 export function getLocalRelayCandidates(platform: RelayPlatform): string[] {
   const candidates: string[] = []
-  if (process.env.ORCA_RELAY_PATH) {
-    candidates.push(join(process.env.ORCA_RELAY_PATH, platform))
+  if (process.env.ROX_RELAY_PATH) {
+    candidates.push(join(process.env.ROX_RELAY_PATH, platform))
   }
 
   // Why: electron-builder copies extraResources next to the app bundle, while
@@ -575,7 +575,7 @@ async function launchRelay(
         )
   const escapedDir = shellEscape(remoteDir)
   const escapedNode = shellEscape(nodePath)
-  // Why: remoteRelayDir is shared by every Orca target for the same remote
+  // Why: remoteRelayDir is shared by every Rox target for the same remote
   // account. Hashing the target ID into the socket name prevents one target
   // from attaching to another target's live relay.
   const sockName = relaySocketNameForInstanceId(relayInstanceId)

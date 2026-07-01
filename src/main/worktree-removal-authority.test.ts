@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  canCleanupUnregisteredOrcaWorktreeDirectory,
+  canCleanupUnregisteredRoxWorktreeDirectory,
   isWorktreePathMissing,
-  stripOrcaProvenanceMetaUpdates
+  stripRoxProvenanceMetaUpdates
 } from './worktree-removal-safety'
 
 describe('isWorktreePathMissing', () => {
@@ -29,71 +29,71 @@ describe('isWorktreePathMissing', () => {
   })
 })
 
-describe('canCleanupUnregisteredOrcaWorktreeDirectory', () => {
-  it('does not treat orcaCreatedAt alone as cleanup authority', () => {
+describe('canCleanupUnregisteredRoxWorktreeDirectory', () => {
+  it('does not treat roxCreatedAt alone as cleanup authority', () => {
     expect(
-      canCleanupUnregisteredOrcaWorktreeDirectory({
-        meta: { orcaCreatedAt: Date.now() },
+      canCleanupUnregisteredRoxWorktreeDirectory({
+        meta: { roxCreatedAt: Date.now() },
         worktreePath: '/outside/orphan',
         repo: { path: '/repo' },
-        knownOrcaLayouts: []
+        knownRoxLayouts: []
       })
     ).toBe(false)
     expect(
-      canCleanupUnregisteredOrcaWorktreeDirectory({
+      canCleanupUnregisteredRoxWorktreeDirectory({
         meta: {
-          orcaCreatedAt: Date.now(),
-          orcaCreationSource: 'runtime'
+          roxCreatedAt: Date.now(),
+          roxCreationSource: 'runtime'
         },
         worktreePath: '/outside/orphan',
         repo: { path: '/repo' },
-        knownOrcaLayouts: []
+        knownRoxLayouts: []
       })
     ).toBe(true)
   })
 
-  it('accepts legacy Orca-created metadata before explicit provenance existed', () => {
+  it('accepts legacy Rox-created metadata before explicit provenance existed', () => {
     expect(
-      canCleanupUnregisteredOrcaWorktreeDirectory({
+      canCleanupUnregisteredRoxWorktreeDirectory({
         meta: { createdAt: Date.now() },
         worktreePath: '/outside/orphan',
         repo: { path: '/repo' },
-        knownOrcaLayouts: []
+        knownRoxLayouts: []
       })
     ).toBe(true)
   })
 
-  it('accepts legacy repo-nested Orca workspace paths without metadata provenance', () => {
+  it('accepts legacy repo-nested Rox workspace paths without metadata provenance', () => {
     expect(
-      canCleanupUnregisteredOrcaWorktreeDirectory({
+      canCleanupUnregisteredRoxWorktreeDirectory({
         meta: undefined,
-        worktreePath: '/orca/workspaces/app/legacy-orphan',
+        worktreePath: '/rox/workspaces/app/legacy-orphan',
         repo: { path: '/repos/app' },
-        knownOrcaLayouts: [{ path: '/orca/workspaces', nestWorkspaces: true }]
+        knownRoxLayouts: [{ path: '/rox/workspaces', nestWorkspaces: true }]
       })
     ).toBe(true)
   })
 
   it('does not trust flat workspace-root paths without legacy metadata', () => {
     expect(
-      canCleanupUnregisteredOrcaWorktreeDirectory({
+      canCleanupUnregisteredRoxWorktreeDirectory({
         meta: undefined,
-        worktreePath: '/orca/workspaces/legacy-orphan',
+        worktreePath: '/rox/workspaces/legacy-orphan',
         repo: { path: '/repos/app' },
-        knownOrcaLayouts: [{ path: '/orca/workspaces', nestWorkspaces: false }]
+        knownRoxLayouts: [{ path: '/rox/workspaces', nestWorkspaces: false }]
       })
     ).toBe(false)
   })
 })
 
-describe('stripOrcaProvenanceMetaUpdates', () => {
-  it('removes Orca-owned provenance fields from user metadata updates', () => {
+describe('stripRoxProvenanceMetaUpdates', () => {
+  it('removes Rox-owned provenance fields from user metadata updates', () => {
     expect(
-      stripOrcaProvenanceMetaUpdates({
+      stripRoxProvenanceMetaUpdates({
         comment: 'keep me',
-        orcaCreatedAt: 123,
-        orcaCreationSource: 'desktop',
-        orcaCreationWorkspaceLayout: { path: '/workspace', nestWorkspaces: false },
+        roxCreatedAt: 123,
+        roxCreationSource: 'desktop',
+        roxCreationWorkspaceLayout: { path: '/workspace', nestWorkspaces: false },
         automationProvenance: {
           kind: 'created-by-automation',
           automationId: 'automation-1',

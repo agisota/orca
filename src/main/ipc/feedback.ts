@@ -6,8 +6,8 @@ import { app, ipcMain, net } from 'electron'
 // endpoint rejects. Electron's net module runs in the main process and is not
 // subject to CORS, so we proxy the submission through IPC. This mirrors the
 // same pattern used by updater-changelog.ts and updater-nudge.ts.
-const FEEDBACK_API_URL = 'https://www.onorca.dev/v1/feedback'
-const FEEDBACK_API_FALLBACK_URL = 'https://api.onorca.dev/v1/feedback'
+const FEEDBACK_API_URL = 'https://www.onrox.dev/v1/feedback'
+const FEEDBACK_API_FALLBACK_URL = 'https://api.onrox.dev/v1/feedback'
 const FEEDBACK_REQUEST_TIMEOUT_MS = 10_000
 const DIAGNOSTIC_BUNDLE_CONTENT_TYPE = 'application/x-ndjson'
 
@@ -49,7 +49,7 @@ type InternalFeedbackSubmitArgs = FeedbackSubmitArgs & {
 }
 
 // Why: the Slack notification and any follow-up investigation need to know
-// which Orca build and which OS the feedback came from. The main process is
+// which Rox build and which OS the feedback came from. The main process is
 // the only place with trusted access to these values (app.getVersion and the
 // node os module), so we enrich the payload here rather than trusting the
 // renderer.
@@ -122,7 +122,7 @@ function feedbackRequestBodyInit(body: FeedbackSubmitBody): Pick<RequestInit, 'b
   formData.append(
     'diagnosticBundleFile',
     new Blob([body.diagnosticBundle.content], { type: DIAGNOSTIC_BUNDLE_CONTENT_TYPE }),
-    `orca-diagnostics-${body.diagnosticBundle.bundleSubmissionId}.ndjson`
+    `rox-diagnostics-${body.diagnosticBundle.bundleSubmissionId}.ndjson`
   )
 
   // Why: multipart avoids JSON-escaping a near-cap NDJSON bundle over the
@@ -172,7 +172,7 @@ export async function submitFeedback(
     if (res.ok) {
       return { ok: true }
     }
-    // Why: keep api.onorca.dev as a compatibility fallback, but prefer the
+    // Why: keep api.onrox.dev as a compatibility fallback, but prefer the
     // website API because it owns the Slack file/snippet crash delivery path.
     if (res.status === 404 || res.status >= 500) {
       return submitFallbackFeedback(body)

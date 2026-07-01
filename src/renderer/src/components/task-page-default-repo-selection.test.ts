@@ -22,13 +22,13 @@ describe('getDefaultTaskRepoSelection', () => {
   it('selects one source per logical GitHub project', () => {
     const selection = getDefaultTaskRepoSelection([
       repo({
-        id: 'local-orca',
-        upstream: { owner: 'StablyAI', repo: 'Orca' }
+        id: 'local-rox',
+        upstream: { owner: 'StablyAI', repo: 'Rox' }
       }),
       repo({
-        id: 'ssh-orca',
+        id: 'ssh-rox',
         connectionId: 'builder',
-        upstream: { owner: 'stablyai', repo: 'orca' }
+        upstream: { owner: 'stablyai', repo: 'rox' }
       }),
       repo({
         id: 'other',
@@ -36,25 +36,25 @@ describe('getDefaultTaskRepoSelection', () => {
       })
     ])
 
-    expect([...selection].sort()).toEqual(['local-orca', 'other'])
+    expect([...selection].sort()).toEqual(['local-rox', 'other'])
   })
 
   it('prefers local checkout over a remote checkout for the same project', () => {
     const selection = getDefaultTaskRepoSelection([
       repo({
-        id: 'ssh-orca',
+        id: 'ssh-rox',
         addedAt: 1,
         connectionId: 'builder',
-        upstream: { owner: 'stablyai', repo: 'orca' }
+        upstream: { owner: 'stablyai', repo: 'rox' }
       }),
       repo({
-        id: 'local-orca',
+        id: 'local-rox',
         addedAt: 2,
-        upstream: { owner: 'stablyai', repo: 'orca' }
+        upstream: { owner: 'stablyai', repo: 'rox' }
       })
     ])
 
-    expect([...selection]).toEqual(['local-orca'])
+    expect([...selection]).toEqual(['local-rox'])
   })
 
   it('keeps same-named folders separate when provider identity is missing', () => {
@@ -99,13 +99,13 @@ describe('getTaskProjectPickerRepos', () => {
   it('shows one picker row per logical GitHub project', () => {
     const pickerRepos = getTaskProjectPickerRepos([
       repo({
-        id: 'local-orca',
-        upstream: { owner: 'StablyAI', repo: 'Orca' }
+        id: 'local-rox',
+        upstream: { owner: 'StablyAI', repo: 'Rox' }
       }),
       repo({
-        id: 'ssh-orca',
+        id: 'ssh-rox',
         connectionId: 'builder',
-        upstream: { owner: 'stablyai', repo: 'orca' }
+        upstream: { owner: 'stablyai', repo: 'rox' }
       }),
       repo({
         id: 'other',
@@ -113,26 +113,26 @@ describe('getTaskProjectPickerRepos', () => {
       })
     ])
 
-    expect(pickerRepos.map((candidate) => candidate.id)).toEqual(['local-orca', 'other'])
+    expect(pickerRepos.map((candidate) => candidate.id)).toEqual(['local-rox', 'other'])
   })
 
   it('uses an explicitly selected remote source as the visible project row', () => {
     const pickerRepos = getTaskProjectPickerRepos(
       [
         repo({
-          id: 'local-orca',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          id: 'local-rox',
+          upstream: { owner: 'stablyai', repo: 'rox' }
         }),
         repo({
-          id: 'ssh-orca',
+          id: 'ssh-rox',
           connectionId: 'builder',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          upstream: { owner: 'stablyai', repo: 'rox' }
         })
       ],
-      new Set(['ssh-orca'])
+      new Set(['ssh-rox'])
     )
 
-    expect(pickerRepos.map((candidate) => candidate.id)).toEqual(['ssh-orca'])
+    expect(pickerRepos.map((candidate) => candidate.id)).toEqual(['ssh-rox'])
   })
 
   it('collapses legacy local and SSH rows that share a GitHub repo icon identity', () => {
@@ -168,13 +168,13 @@ describe('getTaskProjectPickerGroups', () => {
   it('keeps all host sources under one logical project row', () => {
     const groups = getTaskProjectPickerGroups([
       repo({
-        id: 'local-orca',
-        upstream: { owner: 'stablyai', repo: 'orca' }
+        id: 'local-rox',
+        upstream: { owner: 'stablyai', repo: 'rox' }
       }),
       repo({
-        id: 'ssh-orca',
+        id: 'ssh-rox',
         connectionId: 'builder',
-        upstream: { owner: 'stablyai', repo: 'orca' }
+        upstream: { owner: 'stablyai', repo: 'rox' }
       }),
       repo({
         id: 'docs',
@@ -184,10 +184,10 @@ describe('getTaskProjectPickerGroups', () => {
 
     expect(groups).toHaveLength(2)
     expect(groups[0]).toMatchObject({
-      projectKey: 'github:stablyai/orca',
-      repo: { id: 'local-orca' }
+      projectKey: 'github:stablyai/rox',
+      repo: { id: 'local-rox' }
     })
-    expect(groups[0]?.sources.map((source) => source.id)).toEqual(['local-orca', 'ssh-orca'])
+    expect(groups[0]?.sources.map((source) => source.id)).toEqual(['local-rox', 'ssh-rox'])
     expect(groups[1]).toMatchObject({
       projectKey: 'github:stablyai/docs',
       repo: { id: 'docs' }
@@ -198,20 +198,20 @@ describe('getTaskProjectPickerGroups', () => {
     const groups = getTaskProjectPickerGroups(
       [
         repo({
-          id: 'local-orca',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          id: 'local-rox',
+          upstream: { owner: 'stablyai', repo: 'rox' }
         }),
         repo({
-          id: 'ssh-orca',
+          id: 'ssh-rox',
           connectionId: 'builder',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          upstream: { owner: 'stablyai', repo: 'rox' }
         })
       ],
-      new Set(['ssh-orca'])
+      new Set(['ssh-rox'])
     )
 
-    expect(groups[0]?.repo.id).toBe('ssh-orca')
-    expect(groups[0]?.sources.map((source) => source.id)).toEqual(['local-orca', 'ssh-orca'])
+    expect(groups[0]?.repo.id).toBe('ssh-rox')
+    expect(groups[0]?.sources.map((source) => source.id)).toEqual(['local-rox', 'ssh-rox'])
   })
 })
 
@@ -220,60 +220,60 @@ describe('normalizeTaskRepoSelection', () => {
     const selection = normalizeTaskRepoSelection(
       [
         repo({
-          id: 'local-orca',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          id: 'local-rox',
+          upstream: { owner: 'stablyai', repo: 'rox' }
         }),
         repo({
-          id: 'ssh-orca',
+          id: 'ssh-rox',
           connectionId: 'builder',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          upstream: { owner: 'stablyai', repo: 'rox' }
         })
       ],
-      new Set(['local-orca', 'ssh-orca'])
+      new Set(['local-rox', 'ssh-rox'])
     )
 
-    expect([...selection]).toEqual(['local-orca'])
+    expect([...selection]).toEqual(['local-rox'])
   })
 
   it('preserves a single explicit remote source selection', () => {
     const selection = normalizeTaskRepoSelection(
       [
         repo({
-          id: 'local-orca',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          id: 'local-rox',
+          upstream: { owner: 'stablyai', repo: 'rox' }
         }),
         repo({
-          id: 'ssh-orca',
+          id: 'ssh-rox',
           connectionId: 'builder',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          upstream: { owner: 'stablyai', repo: 'rox' }
         })
       ],
-      new Set(['ssh-orca'])
+      new Set(['ssh-rox'])
     )
 
-    expect([...selection]).toEqual(['ssh-orca'])
+    expect([...selection]).toEqual(['ssh-rox'])
   })
 
   it('normalizes raw all-host selection to one source per logical project', () => {
     const selection = normalizeTaskRepoSelection(
       [
         repo({
-          id: 'local-orca',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          id: 'local-rox',
+          upstream: { owner: 'stablyai', repo: 'rox' }
         }),
         repo({
-          id: 'ssh-orca',
+          id: 'ssh-rox',
           connectionId: 'builder',
-          upstream: { owner: 'stablyai', repo: 'orca' }
+          upstream: { owner: 'stablyai', repo: 'rox' }
         }),
         repo({
           id: 'docs',
           upstream: { owner: 'stablyai', repo: 'docs' }
         })
       ],
-      new Set(['local-orca', 'ssh-orca', 'docs'])
+      new Set(['local-rox', 'ssh-rox', 'docs'])
     )
 
-    expect([...selection].sort()).toEqual(['docs', 'local-orca'])
+    expect([...selection].sort()).toEqual(['docs', 'local-rox'])
   })
 })

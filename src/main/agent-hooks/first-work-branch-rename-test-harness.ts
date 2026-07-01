@@ -73,7 +73,7 @@ export function makeBranchRenameDeps(
       getRepo: () => repo,
       getAgentEnvResolvers: () => undefined,
       getCurrentDisplayName: () => 'Nautilus-8',
-      canRenameOrcaCreatedBranch: () => true,
+      canRenameRoxCreatedBranch: () => true,
       setDisplayName,
       renameWorktreeFolder,
       setRenameError,

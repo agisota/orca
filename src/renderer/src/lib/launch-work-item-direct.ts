@@ -265,7 +265,7 @@ export async function launchWorkItemDirect(args: LaunchWorkItemDirectArgs): Prom
         promptDelivery,
         settings,
         launchPlatform,
-        // Why: SSH hosts run the plain `orca` shim, so the Linux-only `orca-ide`
+        // Why: SSH hosts run the plain `rox` shim, so the Linux-only `rox-ide`
         // rename must not be applied for remote launches.
         isRemote: typeof launchConnectionId === 'string'
       }))

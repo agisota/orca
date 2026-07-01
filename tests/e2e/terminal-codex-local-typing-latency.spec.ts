@@ -1,7 +1,7 @@
 import type { Page } from '@stablyai/playwright-test'
 import { randomUUID } from 'node:crypto'
 import path from 'node:path'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/rox-app'
 import { ensureTerminalVisible, waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import {
   getTerminalContent,
@@ -168,41 +168,41 @@ function median(values: number[]): number {
 }
 
 test.describe('local Codex terminal typing latency', () => {
-  test('keeps Codex prompt typing responsive @local-real-codex', async ({ orcaPage }, testInfo) => {
+  test('keeps Codex prompt typing responsive @local-real-codex', async ({ roxPage }, testInfo) => {
     test.skip(
-      process.env.ORCA_E2E_REAL_CODEX !== '1',
-      'Set ORCA_E2E_REAL_CODEX=1 to exercise the locally installed Codex TUI'
+      process.env.ROX_E2E_REAL_CODEX !== '1',
+      'Set ROX_E2E_REAL_CODEX=1 to exercise the locally installed Codex TUI'
     )
     test.skip(process.platform === 'win32', 'local Codex command is POSIX-shell oriented')
 
-    await waitForSessionReady(orcaPage)
-    await waitForActiveWorktree(orcaPage)
-    await ensureTerminalVisible(orcaPage)
-    await waitForActiveTerminalManager(orcaPage, 30_000)
+    await waitForSessionReady(roxPage)
+    await waitForActiveWorktree(roxPage)
+    await ensureTerminalVisible(roxPage)
+    await waitForActiveTerminalManager(roxPage, 30_000)
 
-    const ptyId = await waitForActivePanePtyId(orcaPage)
+    const ptyId = await waitForActivePanePtyId(roxPage)
     const codexSource = path.join(process.env.HOME ?? '', 'projects', 'codex')
     const launchCommand =
       `cd ${JSON.stringify(codexSource)} && ` +
       'codex --dangerously-bypass-approvals-and-sandbox --dangerously-bypass-hook-trust\r'
 
     try {
-      await sendToTerminal(orcaPage, ptyId, launchCommand)
-      await dismissCodexPromptsIfPresent(orcaPage)
-      await waitForCodexReady(orcaPage)
-      await focusActiveTerminalInput(orcaPage)
-      await forceCursorProbeTheme(orcaPage)
-      const blinkSamples = await sampleCursorBlink(orcaPage)
+      await sendToTerminal(roxPage, ptyId, launchCommand)
+      await dismissCodexPromptsIfPresent(roxPage)
+      await waitForCodexReady(roxPage)
+      await focusActiveTerminalInput(roxPage)
+      await forceCursorProbeTheme(roxPage)
+      const blinkSamples = await sampleCursorBlink(roxPage)
 
       const runId = randomUUID().replaceAll('-', '').slice(0, 8)
-      const prompt = `orca_codex_latency_${runId}`
+      const prompt = `rox_codex_latency_${runId}`
       const latencies: number[] = []
       let typed = ''
       for (const char of prompt) {
         typed += char
         const start = performance.now()
-        await orcaPage.keyboard.type(char)
-        await waitForPromptText(orcaPage, typed)
+        await roxPage.keyboard.type(char)
+        await waitForPromptText(roxPage, typed)
         latencies.push(performance.now() - start)
       }
 
@@ -226,7 +226,7 @@ test.describe('local Codex terminal typing latency', () => {
       expect(medianLatency).toBeLessThan(MAX_MEDIAN_KEY_LATENCY_MS)
       expect(worstLatency).toBeLessThan(MAX_WORST_KEY_LATENCY_MS)
     } finally {
-      await sendToTerminal(orcaPage, ptyId, '\x03').catch(() => undefined)
+      await sendToTerminal(roxPage, ptyId, '\x03').catch(() => undefined)
     }
   })
 })

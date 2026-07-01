@@ -40,8 +40,8 @@ type SystemSshOperationOptions = {
  * Find the system ssh binary path. Returns null if not found.
  */
 export function findSystemSsh(): string | null {
-  if (process.env.ORCA_SYSTEM_SSH_PATH) {
-    return process.env.ORCA_SYSTEM_SSH_PATH
+  if (process.env.ROX_SYSTEM_SSH_PATH) {
+    return process.env.ROX_SYSTEM_SSH_PATH
   }
   for (const candidate of SYSTEM_SSH_PATHS) {
     if (existsSync(candidate)) {

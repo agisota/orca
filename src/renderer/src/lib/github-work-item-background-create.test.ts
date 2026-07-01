@@ -28,7 +28,7 @@ import { createGitHubWorkItemWorkspaceInBackground } from './github-work-item-ba
 const repo: Repo = {
   id: 'repo-1',
   path: '/repo',
-  displayName: 'orca',
+  displayName: 'rox',
   badgeColor: 'blue',
   addedAt: 1
 }
@@ -54,7 +54,7 @@ function makeIssue(overrides: Partial<GitHubWorkItem> = {}): GitHubWorkItem {
     type: 'issue',
     number: 42,
     title: 'Make issue workspace creation async',
-    url: 'https://github.com/stablyai/orca/issues/42',
+    url: 'https://github.com/stablyai/rox/issues/42',
     state: 'open',
     author: null,
     labels: [],
@@ -533,7 +533,7 @@ describe('createGitHubWorkItemWorkspaceInBackground', () => {
 
     const result = await createGitHubWorkItemWorkspaceInBackground(
       {
-        item: makeIssue({ type: 'pr', number: 7, url: 'https://github.com/stablyai/orca/pull/7' }),
+        item: makeIssue({ type: 'pr', number: 7, url: 'https://github.com/stablyai/rox/pull/7' }),
         repoId: 'repo-1',
         openModalFallback
       },
@@ -559,7 +559,7 @@ describe('createGitHubWorkItemWorkspaceInBackground', () => {
 
     await createGitHubWorkItemWorkspaceInBackground(
       {
-        item: makeIssue({ type: 'pr', number: 7, url: 'https://github.com/stablyai/orca/pull/7' }),
+        item: makeIssue({ type: 'pr', number: 7, url: 'https://github.com/stablyai/rox/pull/7' }),
         repoId: 'repo-1',
         openModalFallback: vi.fn()
       },

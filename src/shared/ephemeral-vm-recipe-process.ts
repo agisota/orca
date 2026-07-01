@@ -128,17 +128,17 @@ function buildRecipeEnv(
   return {
     ...process.env,
     ...env,
-    ORCA_VM_MODE: mode,
-    ORCA_VM_INSTANCE_ID: context.instanceId ?? '',
-    ORCA_RECIPE_ID: context.recipeId,
-    ORCA_PROJECT_ID: context.projectId ?? '',
-    ORCA_WORKSPACE_ID: context.workspaceId ?? '',
-    ORCA_WORKSPACE_NAME: context.workspaceName ?? '',
-    ORCA_REPO_PATH: context.repoPath,
-    ORCA_REPO_URL: context.repoUrl ?? '',
-    ORCA_REPO_BRANCH: context.branch ?? '',
-    ORCA_REPO_REF: context.ref ?? '',
-    ORCA_VERSION: context.orcaVersion ?? ''
+    ROX_VM_MODE: mode,
+    ROX_VM_INSTANCE_ID: context.instanceId ?? '',
+    ROX_RECIPE_ID: context.recipeId,
+    ROX_PROJECT_ID: context.projectId ?? '',
+    ROX_WORKSPACE_ID: context.workspaceId ?? '',
+    ROX_WORKSPACE_NAME: context.workspaceName ?? '',
+    ROX_REPO_PATH: context.repoPath,
+    ROX_REPO_URL: context.repoUrl ?? '',
+    ROX_REPO_BRANCH: context.branch ?? '',
+    ROX_REPO_REF: context.ref ?? '',
+    ROX_VERSION: context.roxVersion ?? ''
   }
 }
 

@@ -55,7 +55,7 @@ export const NEVER_TRANSLATE_VALUES = new Set([
   'OpenClaw',
   'OpenCode',
   'OpenCode Go',
-  'Orca',
+  'Rox',
   'Pi',
   'PostHog',
   'Qwen Code',
@@ -163,7 +163,7 @@ export const NEVER_TRANSLATE_VALUES = new Set([
   '/home/user',
   '/home/user/project',
   '/path/to/destination',
-  '.orca/issue-command',
+  '.rox/issue-command',
   'PLAN.md',
   'feat/mobile-page',
   'sk-...',
@@ -182,7 +182,10 @@ export const BRAND_MISTRANSLATIONS = {
     Gemini: ['쌍둥이자리'],
     Claude: ['클로드'],
     Grok: ['그록'],
-    Orca: ['오르카', '범고래'],
+    // Why: unlike "Orca" (a real animal name MT could substitute), "Rox" isn't
+    // a dictionary word — no known mistranslation forms yet. Populate as MT
+    // output is observed, same as the other brand entries in this file.
+    Rox: [],
     Cursor: ['커서'],
     OpenCode: ['오픈코드'],
     OpenClaw: ['오픈클로'],
@@ -220,7 +223,10 @@ export const BRAND_MISTRANSLATIONS = {
     Gemini: ['双子座'],
     Claude: ['克洛德', '克劳德'],
     Grok: ['格罗克'],
-    Orca: ['虎鲸', '逆戟鲸'],
+    // Why: unlike "Orca" (a real animal name MT could substitute), "Rox" isn't
+    // a dictionary word — no known mistranslation forms yet. Populate as MT
+    // output is observed, same as the other brand entries in this file.
+    Rox: [],
     Cursor: ['光标'],
     OpenCode: ['开放代码'],
     OpenClaw: ['开爪'],
@@ -268,7 +274,10 @@ export const BRAND_MISTRANSLATIONS = {
     Gemini: ['双子座'],
     Claude: ['クロード'],
     Grok: ['グロック'],
-    Orca: ['シャチ', '逆戟鲸', 'オルカ'],
+    // Why: unlike "Orca" (a real animal name MT could substitute), "Rox" isn't
+    // a dictionary word — no known mistranslation forms yet. Populate as MT
+    // output is observed, same as the other brand entries in this file.
+    Rox: [],
     Cursor: ['カーソル'],
     OpenCode: ['オープンコード', 'オープン・コード'],
     OpenClaw: ['オープンクロー'],
@@ -305,7 +314,10 @@ export const BRAND_MISTRANSLATIONS = {
     Codex: ['códice', 'Códice'],
     Gemini: ['Géminis'],
     Claude: ['claudia', 'Claudia'],
-    Orca: ['orca', 'Orcas', 'orcas'],
+    // Why: unlike "Orca" (a real Spanish word for the animal MT could
+    // substitute), "Rox" isn't a dictionary word — no known mistranslation
+    // forms yet. Populate as MT output is observed, same as other entries.
+    Rox: [],
     OpenCode: ['código abierto', 'Código abierto'],
     OpenClaude: ['Openclaude'],
     Antigravity: ['antigravedad', 'Antigravedad'],
@@ -331,10 +343,41 @@ export const BRAND_MISTRANSLATIONS = {
 }
 
 export const NATIVE_PICKER_LABELS = {
-  zh: { chinese: '中文（简体）', korean: '한국어', japanese: '日本語', spanish: 'Español' },
-  ko: { chinese: '中文（简体）', korean: '한국어', japanese: '日本語', spanish: 'Español' },
-  ja: { chinese: '中文（简体）', korean: '한국어', japanese: '日本語', spanish: 'Español' },
-  es: { chinese: '中文（简体）', korean: '한국어', japanese: '日本語', spanish: 'Español' }
+  zh: {
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
+  },
+  ko: {
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
+  },
+  ja: {
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
+  },
+  es: {
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
+  },
+  ru: {
+    chinese: '中文（简体）',
+    korean: '한국어',
+    japanese: '日本語',
+    spanish: 'Español',
+    russian: 'Русский'
+  }
 }
 
 const CJK_LATIN_SPACED_TERM_PATTERN = CJK_LATIN_SPACED_TERMS.join('|')
@@ -347,7 +390,7 @@ export function shouldPreserveEnglishValue(enValue, key = '') {
   if (!enValue?.trim()) {
     return true
   }
-  if (/^https?:\/\//.test(enValue) || enValue.startsWith('orca://')) {
+  if (/^https?:\/\//.test(enValue) || enValue.startsWith('rox://')) {
     return true
   }
   if (isEnglishOnlyKey(key)) {
@@ -423,7 +466,7 @@ function applyCjkLatinTermSpacing(localeValue, locale) {
     )
   if (locale === 'ko') {
     // Korean particles attach to the noun (no space) only when the particle is a complete token at a
-    // boundary — re-glue "Orca 에"/"PR 을"/"에서는" but keep "Jira 이슈"/"Orca 로고"/"agent 에뮬레이터".
+    // boundary — re-glue "Rox 에"/"PR 을"/"에서는" but keep "Jira 이슈"/"Rox 로고"/"agent 에뮬레이터".
     result = result.replace(
       new RegExp(
         `(${CJK_LATIN_SPACED_TERM_PATTERN}) ((?:에서|에게|에는|에선|으로|로서|로써|부터|까지|보다|처럼|은|는|이|가|을|를|와|과|의|에|로|도|만)+)(?=$|[\\s.,!?…·:;)\\]}"'」』])`,
@@ -497,19 +540,19 @@ export function repairTranslatedValue({ key, enValue, localeValue, locale }) {
     result = applyCjkLatinTermSpacing(result, locale)
   }
 
-  if (enValue.includes('orca://')) {
-    result = result.replace(/虎鲸:\/\//g, 'orca://')
+  if (enValue.includes('rox://')) {
+    result = result.replace(/虎鲸:\/\//g, 'rox://')
   }
 
-  if (enValue === 'Orca' || enValue.startsWith('Orca ')) {
+  if (enValue === 'Rox' || enValue.startsWith('Rox ')) {
     result = result
-      .replaceAll('虎鲸', 'Orca')
-      .replaceAll('逆戟鲸', 'Orca')
-      .replaceAll('シャチ', 'Orca')
+      .replaceAll('虎鲸', 'Rox')
+      .replaceAll('逆戟鲸', 'Rox')
+      .replaceAll('シャチ', 'Rox')
   }
 
-  if (enValue.includes('orca://')) {
-    result = result.replace(/シャチ:\/\//g, 'orca://')
+  if (enValue.includes('rox://')) {
+    result = result.replace(/シャチ:\/\//g, 'rox://')
   }
 
   return result
@@ -567,22 +610,22 @@ export function repairCatalog(enCatalog, localeCatalog, locale) {
 
   if (localeCatalog.menu) {
     if (locale === 'zh') {
-      if (localeCatalog.menu.exploreOrca !== '探索 Orca') {
-        localeCatalog.menu.exploreOrca = '探索 Orca'
+      if (localeCatalog.menu.exploreRox !== '探索 Rox') {
+        localeCatalog.menu.exploreRox = '探索 Rox'
         repaired += 1
       }
-      if (localeCatalog.menu.gettingStarted !== 'Orca 入门') {
-        localeCatalog.menu.gettingStarted = 'Orca 入门'
+      if (localeCatalog.menu.gettingStarted !== 'Rox 入门') {
+        localeCatalog.menu.gettingStarted = 'Rox 入门'
         repaired += 1
       }
     }
     if (locale === 'ko') {
-      if (localeCatalog.menu.exploreOrca !== 'Orca 둘러보기') {
-        localeCatalog.menu.exploreOrca = 'Orca 둘러보기'
+      if (localeCatalog.menu.exploreRox !== 'Rox 둘러보기') {
+        localeCatalog.menu.exploreRox = 'Rox 둘러보기'
         repaired += 1
       }
-      if (localeCatalog.menu.gettingStarted !== 'Orca 시작하기') {
-        localeCatalog.menu.gettingStarted = 'Orca 시작하기'
+      if (localeCatalog.menu.gettingStarted !== 'Rox 시작하기') {
+        localeCatalog.menu.gettingStarted = 'Rox 시작하기'
         repaired += 1
       }
     }

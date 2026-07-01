@@ -23,7 +23,7 @@ import { WORKTREE_CREATE_TIMEOUT_MS } from '../tasks/workspace-create-timeout'
 import {
   isSetupHookTrusted,
   normalizeSetupHookTrust,
-  trustedOrcaHooksWithSetupApproval,
+  trustedRoxHooksWithSetupApproval,
   wasSetupHookPreviouslyApproved,
   type SetupHookTrust
 } from '../tasks/setup-hook-trust'
@@ -32,7 +32,7 @@ import {
   isMobileTuiAgentEnabled,
   MOBILE_TUI_AGENT_LAUNCH_COMMANDS
 } from '../tasks/mobile-tui-agents'
-import type { PersistedTrustedOrcaHooks, TuiAgent } from '../../../src/shared/types'
+import type { PersistedTrustedRoxHooks, TuiAgent } from '../../../src/shared/types'
 import type { SshConnectionState } from '../../../src/shared/ssh-types'
 import {
   NEW_WORKTREE_AGENT_OPTIONS as AGENT_OPTIONS,
@@ -187,7 +187,7 @@ function NewWorktreeModalContent({
   const [note, setNote] = useState('')
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [setupHookDetails, setSetupHookDetails] = useState<SetupHookDetails | null>(null)
-  const [trustedOrcaHooks, setTrustedOrcaHooks] = useState<PersistedTrustedOrcaHooks>({})
+  const [trustedRoxHooks, setTrustedRoxHooks] = useState<PersistedTrustedRoxHooks>({})
   const [setupTrustPrompt, setSetupTrustPrompt] = useState<SetupTrustPrompt | null>(null)
   const [setupDecisionChoice, setSetupDecisionChoice] = useState<Exclude<
     SetupDecision,
@@ -310,9 +310,9 @@ function NewWorktreeModalContent({
         }
         if (uiResponse.ok) {
           const result = (uiResponse as RpcSuccess).result as {
-            ui?: { trustedOrcaHooks?: PersistedTrustedOrcaHooks }
+            ui?: { trustedRoxHooks?: PersistedTrustedRoxHooks }
           }
-          setTrustedOrcaHooks(result.ui?.trustedOrcaHooks ?? {})
+          setTrustedRoxHooks(result.ui?.trustedRoxHooks ?? {})
         }
       } catch {
         // Non-critical; repo.list owns the visible loading state.
@@ -492,17 +492,17 @@ function NewWorktreeModalContent({
     if (!client) {
       return
     }
-    const next = trustedOrcaHooksWithSetupApproval({
-      trust: trustedOrcaHooks,
+    const next = trustedRoxHooksWithSetupApproval({
+      trust: trustedRoxHooks,
       repoId,
       contentHash,
       alwaysTrust
     })
-    const response = await client.sendRequest('ui.set', { trustedOrcaHooks: next })
+    const response = await client.sendRequest('ui.set', { trustedRoxHooks: next })
     if (!response.ok) {
       throw new Error(response.error.message)
     }
-    setTrustedOrcaHooks(next)
+    setTrustedRoxHooks(next)
   }
 
   async function handleCreate(options: CreateOptions = {}) {
@@ -589,16 +589,16 @@ function NewWorktreeModalContent({
         setupDecision === 'run' &&
         setupTrust &&
         setupTrust.contentHash !== options.approvedSetupContentHash &&
-        !isSetupHookTrusted(trustedOrcaHooks, selectedRepo.id, setupTrust.contentHash)
+        !isSetupHookTrusted(trustedRoxHooks, selectedRepo.id, setupTrust.contentHash)
       ) {
-        // Why: desktop prompts before running repo-owned orca.yaml setup hooks.
+        // Why: desktop prompts before running repo-owned rox.yaml setup hooks.
         // Mobile stores the same trust hash so approvals carry across surfaces.
         setSetupTrustPrompt({
           repoId: selectedRepo.id,
           repoName: selectedRepo.displayName,
           scriptContent: setupTrust.scriptContent,
           contentHash: setupTrust.contentHash,
-          previouslyApproved: wasSetupHookPreviouslyApproved(trustedOrcaHooks, selectedRepo.id)
+          previouslyApproved: wasSetupHookPreviouslyApproved(trustedRoxHooks, selectedRepo.id)
         })
         return
       }
@@ -816,7 +816,7 @@ function NewWorktreeModalContent({
                       {setupSource && (
                         <View style={styles.sourceBadge}>
                           <Text style={styles.sourceBadgeText}>
-                            {setupSource === 'orca.yaml' ? 'ORCA.YAML' : 'HOOKS'}
+                            {setupSource === 'rox.yaml' ? 'ROX.YAML' : 'HOOKS'}
                           </Text>
                         </View>
                       )}
@@ -925,7 +925,7 @@ function NewWorktreeModalContent({
                   : `Run setup from ${setupTrustPrompt.repoName}?`}
               </Text>
               <Text style={styles.subtitle}>
-                This repository's orca.yaml runs before the workspace starts. Only run it if you
+                This repository's rox.yaml runs before the workspace starts. Only run it if you
                 trust this repository.
               </Text>
             </View>

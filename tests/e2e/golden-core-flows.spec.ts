@@ -4,7 +4,7 @@ import { mkdtemp } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import type { ElectronApplication, Page } from '@stablyai/playwright-test'
-import { test, expect } from './helpers/orca-app'
+import { test, expect } from './helpers/rox-app'
 import { ensureTerminalVisible, waitForActiveWorktree, waitForSessionReady } from './helpers/store'
 import {
   countVisibleTerminalPanes,
@@ -16,7 +16,7 @@ import {
 
 const tempRoots: string[] = []
 const SORTABLE_TAB = '[data-testid="sortable-tab"]'
-const REPO_STEP_HEADING = /Point Orca at some code/i
+const REPO_STEP_HEADING = /Point Rox at some code/i
 const TASK_SOURCES_HEADING = /Set up GitHub tasks|Connect your task sources/i
 const WINDOWS_TERMINAL_HEADING = /Set Windows terminal defaults/i
 const ONBOARDING_ADVANCE_LABEL = /^Continue\b|^Add your first project\b/
@@ -418,22 +418,22 @@ async function completeWorkspaceCreationTour(page: Page, workspaceName: string):
 test.describe('Existing-user golden core flow', () => {
   test('adds project, creates workspace, opens a terminal tab, and splits a pane', async ({
     electronApp,
-    orcaPage
+    roxPage
   }) => {
-    await waitForSessionReady(orcaPage)
-    await waitForActiveWorktree(orcaPage)
-    const repoPath = await createGitRepo('orca-e2e-golden-existing-', 'golden-existing-project')
+    await waitForSessionReady(roxPage)
+    await waitForActiveWorktree(roxPage)
+    const repoPath = await createGitRepo('rox-e2e-golden-existing-', 'golden-existing-project')
 
-    await addProjectFromSidebar(orcaPage, electronApp, repoPath)
+    await addProjectFromSidebar(roxPage, electronApp, repoPath)
     const workspaceName = `golden-existing-${Date.now()}`
-    await createWorkspace(orcaPage, workspaceName)
-    await expectActiveWorkspaceBelongsToRepo(orcaPage, workspaceName, repoPath)
-    await ensureTerminalVisible(orcaPage)
-    await expectTerminalSurface(orcaPage)
-    await waitForTerminalPaneManager(orcaPage)
+    await createWorkspace(roxPage, workspaceName)
+    await expectActiveWorkspaceBelongsToRepo(roxPage, workspaceName, repoPath)
+    await ensureTerminalVisible(roxPage)
+    await expectTerminalSurface(roxPage)
+    await waitForTerminalPaneManager(roxPage)
 
-    await createTerminalTabThroughMenu(orcaPage)
-    await splitTerminalPaneAndAssertIdentity(orcaPage)
+    await createTerminalTabThroughMenu(roxPage)
+    await splitTerminalPaneAndAssertIdentity(roxPage)
   })
 })
 
@@ -442,48 +442,48 @@ test.describe('New-user golden core flow', () => {
 
   test('completes onboarding, adds a project, and follows the workspace tour handoff', async ({
     electronApp,
-    orcaPage
+    roxPage
   }) => {
-    await waitForSessionReady(orcaPage)
-    await expect(orcaPage.getByRole('heading', { name: /Pick your default agent/i })).toBeVisible({
+    await waitForSessionReady(roxPage)
+    await expect(roxPage.getByRole('heading', { name: /Pick your default agent/i })).toBeVisible({
       timeout: 15_000
     })
 
-    await selectCodexAgent(orcaPage)
-    await continueOnboarding(orcaPage)
-    await expect(orcaPage.getByRole('heading', { name: /Make it feel like home/i })).toBeVisible()
-    await chooseOppositeTheme(orcaPage)
-    await continueOnboarding(orcaPage)
-    await continueThroughOptionalSetupToNotifications(orcaPage)
-    await expect(orcaPage.getByRole('button', { name: /Send Test Notification/i })).toBeVisible()
-    await chooseNotificationSound(orcaPage)
-    await continueFromNotificationsToRepo(orcaPage)
+    await selectCodexAgent(roxPage)
+    await continueOnboarding(roxPage)
+    await expect(roxPage.getByRole('heading', { name: /Make it feel like home/i })).toBeVisible()
+    await chooseOppositeTheme(roxPage)
+    await continueOnboarding(roxPage)
+    await continueThroughOptionalSetupToNotifications(roxPage)
+    await expect(roxPage.getByRole('button', { name: /Send Test Notification/i })).toBeVisible()
+    await chooseNotificationSound(roxPage)
+    await continueFromNotificationsToRepo(roxPage)
 
-    const repoPath = await createGitRepo('orca-e2e-golden-new-', 'golden-new-project')
+    const repoPath = await createGitRepo('rox-e2e-golden-new-', 'golden-new-project')
     await chooseFolderInNativeDialog(electronApp, repoPath)
-    await orcaPage
+    await roxPage
       .getByRole('button', { name: /Browse for a folder|Open a folder|Browse folder/i })
       .click()
-    await expect(orcaPage.getByRole('heading', { name: REPO_STEP_HEADING })).toHaveCount(0, {
+    await expect(roxPage.getByRole('heading', { name: REPO_STEP_HEADING })).toHaveCount(0, {
       timeout: 30_000
     })
-    await waitForRepoLoaded(orcaPage, repoPath)
-    await expectProjectVisible(orcaPage, repoPath)
-    await waitForActiveWorktree(orcaPage)
-    await ensureTerminalVisible(orcaPage)
-    await expectTerminalSurface(orcaPage)
-    await waitForTerminalPaneManager(orcaPage)
+    await waitForRepoLoaded(roxPage, repoPath)
+    await expectProjectVisible(roxPage, repoPath)
+    await waitForActiveWorktree(roxPage)
+    await ensureTerminalVisible(roxPage)
+    await expectTerminalSurface(roxPage)
+    await waitForTerminalPaneManager(roxPage)
 
-    await requestAgentSessionsTour(orcaPage)
-    const paneCountBeforeTourSplit = await countVisibleTerminalPanes(orcaPage)
-    await orcaPage.getByRole('button', { name: /^Split terminal$/ }).click()
-    await waitForPaneCount(orcaPage, paneCountBeforeTourSplit + 1)
-    await waitForPaneIdentitySnapshot(orcaPage, paneCountBeforeTourSplit + 1)
+    await requestAgentSessionsTour(roxPage)
+    const paneCountBeforeTourSplit = await countVisibleTerminalPanes(roxPage)
+    await roxPage.getByRole('button', { name: /^Split terminal$/ }).click()
+    await waitForPaneCount(roxPage, paneCountBeforeTourSplit + 1)
+    await waitForPaneIdentitySnapshot(roxPage, paneCountBeforeTourSplit + 1)
 
     await expect(
-      orcaPage.getByRole('dialog', { name: /Start another task in parallel/i })
+      roxPage.getByRole('dialog', { name: /Start another task in parallel/i })
     ).toBeVisible()
-    const createControl = orcaPage
+    const createControl = roxPage
       .locator('[data-contextual-tour-target="workspace-create-control"]')
       .first()
     await expect(createControl).toBeVisible()
@@ -494,7 +494,7 @@ test.describe('New-user golden core flow', () => {
     await createControl.click()
 
     const workspaceName = `golden-new-${Date.now()}`
-    await completeWorkspaceCreationTour(orcaPage, workspaceName)
-    await expectActiveWorkspaceBelongsToRepo(orcaPage, workspaceName, repoPath)
+    await completeWorkspaceCreationTour(roxPage, workspaceName)
+    await expectActiveWorkspaceBelongsToRepo(roxPage, workspaceName, repoPath)
   })
 })

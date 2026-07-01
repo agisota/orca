@@ -15,7 +15,7 @@ vi.mock('fs', () => ({
 
 vi.mock('./relay-protocol', () => ({
   RELAY_VERSION: '0.1.0',
-  RELAY_REMOTE_DIR: '.orca-remote',
+  RELAY_REMOTE_DIR: '.rox-remote',
   parseUnameToRelayPlatform: vi.fn((os: string, arch: string) => {
     const normalizedOs = os.toLowerCase()
     const normalizedArch = arch.toLowerCase()
@@ -31,7 +31,7 @@ vi.mock('./relay-protocol', () => ({
     }
     return null
   }),
-  RELAY_SENTINEL: 'ORCA-RELAY v0.1.0 READY\n',
+  RELAY_SENTINEL: 'ROX-RELAY v0.1.0 READY\n',
   RELAY_SENTINEL_TIMEOUT_MS: 10_000
 }))
 
@@ -54,7 +54,7 @@ vi.mock('./ssh-remote-node-resolution', () => ({
 // happy-path is exercised without a real SSH connection.
 vi.mock('./ssh-relay-versioned-install', () => ({
   readLocalFullVersion: vi.fn().mockReturnValue('0.1.0+abcdef012345'),
-  computeRemoteRelayDir: (home: string, v: string) => `${home}/.orca-remote/relay-${v}`,
+  computeRemoteRelayDir: (home: string, v: string) => `${home}/.rox-remote/relay-${v}`,
   isRelayAlreadyInstalled: vi.fn().mockResolvedValue(true),
   acquireInstallLock: vi.fn().mockResolvedValue(undefined),
   finalizeInstall: vi.fn().mockResolvedValue(undefined),
@@ -122,7 +122,7 @@ describe('deployAndLaunchRelay', () => {
     const mockExecCommand = vi.mocked(execCommand)
     mockExecCommand.mockResolvedValueOnce('Linux x86_64') // uname -sm
     mockExecCommand.mockResolvedValueOnce('/home/user') // echo $HOME
-    mockExecCommand.mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK') // native deps probe
+    mockExecCommand.mockResolvedValueOnce('ROX-NATIVE-DEPS-OK') // native deps probe
     mockExecCommand.mockResolvedValueOnce('DEAD') // socket probe
     mockExecCommand.mockResolvedValueOnce('READY') // socket poll
 
@@ -136,7 +136,7 @@ describe('deployAndLaunchRelay', () => {
     const mockExecCommand = vi.mocked(execCommand)
     mockExecCommand.mockResolvedValueOnce('Linux x86_64')
     mockExecCommand.mockResolvedValueOnce('/home/user')
-    mockExecCommand.mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK') // native deps probe
+    mockExecCommand.mockResolvedValueOnce('ROX-NATIVE-DEPS-OK') // native deps probe
     mockExecCommand.mockResolvedValueOnce('DEAD') // socket probe
     mockExecCommand.mockResolvedValueOnce('READY') // socket poll
 
@@ -152,7 +152,7 @@ describe('deployAndLaunchRelay', () => {
     const mockExecCommand = vi.mocked(execCommand)
     mockExecCommand.mockResolvedValueOnce('Linux x86_64')
     mockExecCommand.mockResolvedValueOnce('/home/user')
-    mockExecCommand.mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK')
+    mockExecCommand.mockResolvedValueOnce('ROX-NATIVE-DEPS-OK')
     mockExecCommand.mockResolvedValueOnce('DEAD')
     mockExecCommand.mockResolvedValueOnce('READY')
 
@@ -166,7 +166,7 @@ describe('deployAndLaunchRelay', () => {
     const mockExecCommand = vi.mocked(execCommand)
     mockExecCommand.mockResolvedValueOnce('Linux x86_64')
     mockExecCommand.mockResolvedValueOnce('/home/user')
-    mockExecCommand.mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK')
+    mockExecCommand.mockResolvedValueOnce('ROX-NATIVE-DEPS-OK')
     mockExecCommand.mockResolvedValueOnce('DEAD')
     mockExecCommand.mockResolvedValueOnce('READY')
 
@@ -185,7 +185,7 @@ describe('deployAndLaunchRelay', () => {
     const mockExecCommand = vi.mocked(execCommand)
     mockExecCommand.mockResolvedValueOnce('Linux x86_64')
     mockExecCommand.mockResolvedValueOnce('/home/user')
-    mockExecCommand.mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK')
+    mockExecCommand.mockResolvedValueOnce('ROX-NATIVE-DEPS-OK')
     mockExecCommand.mockResolvedValueOnce('DEAD')
     mockExecCommand.mockResolvedValueOnce('READY')
 
@@ -204,7 +204,7 @@ describe('deployAndLaunchRelay', () => {
     const mockExecCommand = vi.mocked(execCommand)
     mockExecCommand.mockResolvedValueOnce('Linux x86_64')
     mockExecCommand.mockResolvedValueOnce('/home/user')
-    mockExecCommand.mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK')
+    mockExecCommand.mockResolvedValueOnce('ROX-NATIVE-DEPS-OK')
     mockExecCommand.mockResolvedValueOnce('DEAD')
     mockExecCommand.mockResolvedValueOnce('READY')
 
@@ -223,7 +223,7 @@ describe('deployAndLaunchRelay', () => {
     const mockExecCommand = vi.mocked(execCommand)
     mockExecCommand.mockResolvedValueOnce('Linux x86_64')
     mockExecCommand.mockResolvedValueOnce('/home/user')
-    mockExecCommand.mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK')
+    mockExecCommand.mockResolvedValueOnce('ROX-NATIVE-DEPS-OK')
     mockExecCommand.mockResolvedValueOnce('DEAD')
     mockExecCommand.mockResolvedValueOnce('READY')
 
@@ -233,7 +233,7 @@ describe('deployAndLaunchRelay', () => {
     const execArgs = vi.mocked(conn.exec).mock.calls.map(([cmd]) => cmd as string)
     const allCmds = [...execArgs, ...mockExecCommand.mock.calls.map(([, cmd]) => cmd)]
     const sawVersionedDir = allCmds.some((cmd) =>
-      cmd.includes('/.orca-remote/relay-0.1.0+abcdef012345')
+      cmd.includes('/.rox-remote/relay-0.1.0+abcdef012345')
     )
     expect(sawVersionedDir).toBe(true)
     const sawLegacyDir = allCmds.some((cmd) => cmd.includes('relay-v0.1.0'))
@@ -268,12 +268,12 @@ describe('deployAndLaunchRelay', () => {
     mockExecCommand
       .mockResolvedValueOnce('Linux x86_64') // uname A
       .mockResolvedValueOnce('/home/user') // $HOME A
-      .mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK') // native deps probe A
+      .mockResolvedValueOnce('ROX-NATIVE-DEPS-OK') // native deps probe A
       .mockResolvedValueOnce('DEAD') // probe A
       .mockResolvedValueOnce('READY') // poll A
       .mockResolvedValueOnce('Linux x86_64') // uname B
       .mockResolvedValueOnce('/home/user') // $HOME B
-      .mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK') // native deps probe B
+      .mockResolvedValueOnce('ROX-NATIVE-DEPS-OK') // native deps probe B
       .mockResolvedValueOnce('DEAD') // probe B
       .mockResolvedValueOnce('READY') // poll B
 
@@ -308,7 +308,7 @@ describe('deployAndLaunchRelay', () => {
       .mockRejectedValueOnce(new Error('uname not found')) // uname -sm
       .mockResolvedValueOnce('Windows X64') // PowerShell platform probe
       .mockResolvedValueOnce('C:\\Users\\me user') // remote home
-      .mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK') // native deps probe
+      .mockResolvedValueOnce('ROX-NATIVE-DEPS-OK') // native deps probe
       .mockResolvedValueOnce('') // no persisted active pipe
       .mockResolvedValueOnce('WAITING') // named pipe probe
       .mockResolvedValueOnce('') // WMI relay launch
@@ -319,7 +319,7 @@ describe('deployAndLaunchRelay', () => {
 
     expect(result.platform).toBe('win32-x64')
     expect(result.remoteHome).toBe('C:/Users/me user')
-    expect(result.sockPath).toMatch(/^\\\\\.\\pipe\\orca-relay-[0-9a-f]{20}$/)
+    expect(result.sockPath).toMatch(/^\\\\\.\\pipe\\rox-relay-[0-9a-f]{20}$/)
     const execCommands = vi.mocked(conn.exec).mock.calls.map(([cmd]) => cmd as string)
     expect(execCommands).toHaveLength(1)
     expect(execCommands[0]).toContain('powershell.exe')
@@ -328,10 +328,10 @@ describe('deployAndLaunchRelay', () => {
       .filter((script): script is string => script !== null)
     const launchScript = decodedScripts.find((script) => script.includes('Invoke-CimMethod')) ?? ''
     expect(launchScript).toContain(
-      '"C:/Users/me user/.orca-remote/relay-0.1.0+abcdef012345/relay.js"'
+      '"C:/Users/me user/.rox-remote/relay-0.1.0+abcdef012345/relay.js"'
     )
     expect(launchScript).toContain(
-      '"C:/Users/me user/.orca-remote/relay-0.1.0+abcdef012345/agent-hooks/orca-relay-'
+      '"C:/Users/me user/.rox-remote/relay-0.1.0+abcdef012345/agent-hooks/rox-relay-'
     )
     expect(launchScript).toContain('--endpoint-dir')
     expect(launchScript).not.toContain('\\\\.\\pipe\\agent-hooks')
@@ -354,7 +354,7 @@ describe('deployAndLaunchRelay', () => {
       .mockRejectedValueOnce(new Error('uname not found')) // uname -sm
       .mockResolvedValueOnce('Windows X64') // PowerShell platform probe
       .mockResolvedValueOnce('C:\\Users\\me user') // remote home
-      .mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK') // native deps probe
+      .mockResolvedValueOnce('ROX-NATIVE-DEPS-OK') // native deps probe
       .mockResolvedValueOnce('') // no persisted active pipe yet
       .mockResolvedValueOnce('READY') // existing named pipe probe
       .mockResolvedValueOnce('WAITING') // deterministic fallback pipe is not already running
@@ -370,8 +370,8 @@ describe('deployAndLaunchRelay', () => {
     const secondConnectScript = decodePowerShellCommand(execCommands[1]) ?? ''
     const primaryPipe = extractWindowsSockPath(firstConnectScript)
     const fallbackPipe = extractWindowsSockPath(secondConnectScript)
-    expect(primaryPipe).toMatch(/^\\\\\.\\pipe\\orca-relay-[0-9a-f]{20}$/)
-    expect(fallbackPipe).toMatch(/^\\\\\.\\pipe\\orca-relay-[0-9a-f]{20}$/)
+    expect(primaryPipe).toMatch(/^\\\\\.\\pipe\\rox-relay-[0-9a-f]{20}$/)
+    expect(fallbackPipe).toMatch(/^\\\\\.\\pipe\\rox-relay-[0-9a-f]{20}$/)
     expect(fallbackPipe).not.toBe(primaryPipe)
     expect(result.sockPath).toBe(fallbackPipe)
 
@@ -395,13 +395,13 @@ describe('deployAndLaunchRelay', () => {
   it('prefers a persisted Windows fallback pipe on later reconnects', async () => {
     const conn = makeMockConnection()
     const mockExecCommand = vi.mocked(execCommand)
-    const persistedPipe = '\\\\.\\pipe\\orca-relay-1234567890abcdef1234'
+    const persistedPipe = '\\\\.\\pipe\\rox-relay-1234567890abcdef1234'
     vi.mocked(resolveRemoteNodePath).mockResolvedValue('C:/Program Files/nodejs/node.exe')
     mockExecCommand
       .mockRejectedValueOnce(new Error('uname not found')) // uname -sm
       .mockResolvedValueOnce('Windows X64') // PowerShell platform probe
       .mockResolvedValueOnce('C:\\Users\\me user') // remote home
-      .mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK') // native deps probe
+      .mockResolvedValueOnce('ROX-NATIVE-DEPS-OK') // native deps probe
       .mockResolvedValueOnce(`${persistedPipe}\n`) // persisted active pipe marker
       .mockResolvedValueOnce('READY') // persisted named pipe probe
       .mockResolvedValueOnce('') // refresh active pipe marker
@@ -429,7 +429,7 @@ describe('deployAndLaunchRelay', () => {
       .mockRejectedValueOnce(new Error('uname not found')) // uname A
       .mockResolvedValueOnce('Windows X64')
       .mockResolvedValueOnce('C:\\Users\\me user')
-      .mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK')
+      .mockResolvedValueOnce('ROX-NATIVE-DEPS-OK')
       .mockResolvedValueOnce('') // no persisted active pipe A
       .mockResolvedValueOnce('WAITING')
       .mockResolvedValueOnce('')
@@ -438,7 +438,7 @@ describe('deployAndLaunchRelay', () => {
       .mockRejectedValueOnce(new Error('uname not found')) // uname B
       .mockResolvedValueOnce('Windows X64')
       .mockResolvedValueOnce('C:\\Users\\me user')
-      .mockResolvedValueOnce('ORCA-NATIVE-DEPS-OK')
+      .mockResolvedValueOnce('ROX-NATIVE-DEPS-OK')
       .mockResolvedValueOnce('') // no persisted active pipe B
       .mockResolvedValueOnce('WAITING')
       .mockResolvedValueOnce('')
